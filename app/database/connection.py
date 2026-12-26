@@ -7,7 +7,11 @@ from sqlalchemy.ext.asyncio import (
 from app.core.config import settings
 
 
-DATABASE_URL = settings.DATABASE_URL
+DATABASE_URL = settings.DATABASE_URL.replace(
+    "postgresql://",
+    "postgresql+asyncpg://",
+    1,
+)
 
 engine = create_async_engine(
     DATABASE_URL,
