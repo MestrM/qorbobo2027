@@ -1,27 +1,81 @@
+
 <!DOCTYPE html>
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#102b25">
-
+    <meta name="theme-color" content="#081629">
     <title>QORBOBO 2027</title>
 
+    <link rel="stylesheet" href="/static/style.css">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="/static/app.js" defer></script>
 </head>
-
 <body>
     <main id="app">
-        <h1>🎅 QORBOBO 2027</h1>
+        <header class="app-header">
+            <div class="moon">🌙</div>
+            <p class="eyebrow">YANGI YIL MO‘JIZASI</p>
+            <h1>🎅 QORBOBO 2027</h1>
+            <p>Tilaklar yoziladi. Sirlar saqlanadi. Sovg‘alar yarim tunda ochiladi!</p>
+            <h2>Salom, <span id="user-name">Aziz mehmon!</span> ✨</h2>
+        </header>
 
-        <p>
-            Tilaklar yoziladi. Sirlar saqlanadi.
-            Sovg‘alar yarim tunda ochiladi!
-        </p>
+        <section id="home" class="page active">
+            <h2>Sehrli olamga xush kelibsiz!</h2>
+            <p>Bu yerda yaqinlaringizga anonim tilaklar yuborishingiz va Yangi yil sovg‘alarini tayyorlashingiz mumkin.</p>
+            <div class="card">
+                <h3>🎁 Yangi yil sovg‘asi</h3>
+                <p>Do‘stlaringiz uchun kutilmagan quvonch tayyorlang!</p>
+            </div>
+        </section>
 
-        <div id="loading">
-            Sehrli olam tayyorlanmoqda...
-        </div>
+        <section id="wishes" class="page">
+            <h2>💌 Anonim tilak yuborish</h2>
+            <p>Qabul qiluvchining maxsus kodini kiriting.</p>
+            <input id="recipient-code" type="text" placeholder="Masalan: 7K92">
+            <textarea id="wish-message" placeholder="Samimiy tilagingizni yozing..."></textarea>
+            <button id="send-wish-button">Tilak yuborish</button>
+            <p id="wish-status" role="status"></p>
+        </section>
+
+        <section id="gifts" class="page">
+            <h2>🎁 Sovg‘alar</h2>
+            <p>Yaqinlaringiz uchun Yangi yil sovg‘asini tayyorlang.</p>
+            <div class="card">
+                <h3>Sehrli sovg‘a</h3>
+                <p>Sovg‘alar 2027-yil 1-yanvar soat 00:00 da ochiladi.</p>
+                <button id="create-gift-button">Sovg‘a tayyorlash</button>
+                <p id="gift-status" role="status"></p>
+            </div>
+        </section>
+
+        <section id="invite" class="page">
+            <h2>🎄 Do‘stlarni taklif qilish</h2>
+            <p>QORBOBO 2027 sehrini do‘stlaringiz bilan bo‘lishing.</p>
+            <div class="card">
+                <p id="invite-link">Havola hali yaratilmagan</p>
+                <button id="copy-invite-button">Havolani nusxalash</button>
+                <p id="invite-status" role="status"></p>
+            </div>
+        </section>
+
+        <section id="profile" class="page">
+            <h2>👤 Mening profilim</h2>
+            <div class="card">
+                <p>Ism: <strong id="profile-name">Aziz mehmon!</strong></p>
+                <p>Telegram: <span id="telegram-username">Telegram orqali ochilmagan</span></p>
+                <p>Maxsus kodingiz: <strong id="user-code">Serverdan kutilmoqda</strong></p>
+            </div>
+        </section>
+
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-page="home">🏠<span>Bosh sahifa</span></button>
+            <button class="nav-item" data-page="wishes">💌<span>Tilaklar</span></button>
+            <button class="nav-item" data-page="gifts">🎁<span>Sovg‘alar</span></button>
+            <button class="nav-item" data-page="invite">🎄<span>Taklif</span></button>
+            <button class="nav-item" data-page="profile">👤<span>Profil</span></button>
+        </nav>
     </main>
 </body>
 </html>
