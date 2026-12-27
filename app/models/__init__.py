@@ -4,7 +4,7 @@
 from sqlalchemy import select, text
 
 from app.database.connection import engine, AsyncSessionLocal
-from app.models.foydalanuvchi import User, generate_user_code
+from app.models.user import User, generate_user_code
 
 
 async def init_db():
