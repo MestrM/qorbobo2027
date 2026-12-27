@@ -3,7 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database.connection import get_db
-from app.models.user import User
+from app.models.foydalanuvchi import User
 from app.schemas.user import UserCreate
 
 router = APIRouter(
