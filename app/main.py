@@ -14,6 +14,7 @@ from app.core.config import settings
 from app.bot.handlers.router import main_router
 from app.database.init_db import init_db
 from app.api.users import router as users_router
+from app.api.wishes import router as wishes_router
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
@@ -72,6 +73,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.include_router(users_router, prefix="/api")
+app.include_router(wishes_router, prefix="/api")
 app.mount(
     "/static",
     StaticFiles(directory=WEB_DIR),
