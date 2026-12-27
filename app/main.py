@@ -2,18 +2,23 @@
 import asyncio
 import logging
 from contextlib import asynccontextmanager, suppress
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from aiogram import Bot, Dispatcher
 
 from app.core.config import settings
 from app.bot.handlers.router import main_router
 
-
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
 )
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+WEB_DIR = BASE_DIR / "web"
 
 bot = Bot(token=settings.BOT_TOKEN)
 dispatcher = Dispatcher()
@@ -24,15 +29,10 @@ dispatcher.include_router(main_router)
 async def lifespan(app: FastAPI):
     logging.info("Telegram bot ulanishi tekshirilmoqda...")
 
-    # Eski webhookni o'chirish
-    await bot.delete_webhook(drop_pending_updates=True)
+    await bot.delete_webhook(drop_pending_updates=False)
 
-    # Token va bot ulanishini tekshirish
     bot_info = await bot.get_me()
-    logging.info(
-        "Telegram bot ulandi: @%s",
-        bot_info.username,
-    )
+    logging.info("Telegram bot ulandi: @%s", bot_info.username)
 
     bot_task = asyncio.create_task(
         dispatcher.start_polling(bot)
@@ -56,10 +56,8 @@ async def lifespan(app: FastAPI):
         yield
     finally:
         bot_task.cancel()
-
         with suppress(asyncio.CancelledError):
             await bot_task
-
         await bot.session.close()
 
 
@@ -70,14 +68,16 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.mount(
+    "/static",
+    StaticFiles(directory=WEB_DIR),
+    name="static",
+)
+
 
 @app.get("/")
 async def home():
-    return {
-        "project": "QORBOBO 2027",
-        "status": "working",
-        "message": "Ho-ho-ho! Qorbobo olamiga xush kelibsiz!",
-    }
+    return FileResponse(WEB_DIR / "index.html")
 
 
 @app.get("/health")
