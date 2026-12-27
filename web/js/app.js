@@ -285,3 +285,55 @@ function initializeApp() {
 
 document.addEventListener("DOMContentLoaded", initializeApp);
 
+async function sendWish() {
+    const tg = window.Telegram?.WebApp;
+    const recipientCode = document.getElementById("recipient-code")?.value.trim();
+    const message = document.getElementById("wish-message")?.value.trim();
+    const status = document.getElementById("wish-status");
+
+    if (!tg?.initData) {
+        status.textContent = "Mini App'ni Telegram ichida oching.";
+        return;
+    }
+
+    if (!recipientCode || !message) {
+        status.textContent = "Kod va tilak matnini kiriting.";
+        return;
+    }
+
+    const button = document.getElementById("send-wish-button");
+    button.disabled = true;
+    status.textContent = "Yuborilmoqda...";
+
+    try {
+        const response = await fetch("/api/wishes/send", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `tma ${tg.initData}`
+            },
+            body: JSON.stringify({
+                recipient_code: recipientCode,
+                message: message
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Yuborishda xatolik.");
+        }
+
+        status.textContent = result.message;
+        document.getElementById("wish-message").value = "";
+    } catch (error) {
+        status.textContent = error.message;
+    } finally {
+        button.disabled = false;
+    }
+}
+
+document.getElementById("send-wish-button")
+    ?.addEventListener("click", sendWish);
+
+
