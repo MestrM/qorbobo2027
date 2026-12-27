@@ -13,6 +13,7 @@ from aiogram import Bot, Dispatcher
 from app.core.config import settings
 from app.bot.handlers.router import main_router
 from app.database.init_db import init_db
+from app.api.users import router as users_router
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
@@ -70,7 +71,7 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
-
+app.include_router(users_router, prefix="/api")
 app.mount(
     "/static",
     StaticFiles(directory=WEB_DIR),
