@@ -258,7 +258,6 @@ elements.copyInviteButton?.addEventListener("click", async () => {
 });
 
 /* 13. Profil ma'lumotlarini boshlang'ich ko'rsatish */
-
 function initializeProfile() {
     showUserInformation();
 
@@ -285,3 +284,4 @@ function initializeApp() {
 }
 
 document.addEventListener("DOMContentLoaded", initializeApp);
+
