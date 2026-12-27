@@ -9,9 +9,10 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from aiogram import Bot, Dispatcher
 
+
 from app.core.config import settings
 from app.bot.handlers.router import main_router
-
+from app.database.init_db import init_db
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
@@ -28,7 +29,9 @@ dispatcher.include_router(main_router)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logging.info("Telegram bot ulanishi tekshirilmoqda...")
-
+logging.info("Ma'lumotlar bazasi yangilanmoqda...")
+await init_db()
+logging.info("Ma'lumotlar bazasi tayyor!")
     await bot.delete_webhook(drop_pending_updates=False)
 
     bot_info = await bot.get_me()
