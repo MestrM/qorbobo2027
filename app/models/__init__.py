@@ -1,4 +1,3 @@
-
 """QORBOBO 2027 ma'lumotlar bazasini xavfsiz yangilash."""
 
 from sqlalchemy import select, text
