@@ -1,27 +1,108 @@
+
 <!DOCTYPE html>
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#102b25">
-
-    <title>QORBOBO 2027</title>
-
+    <meta name="theme-color" content="#080f27">
+    <title>QORBOBO 2027 — Sehrli tun</title>
+    <link rel="stylesheet" href="style.css">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
-
 <body>
-    <main id="app">
-        <h1>🎅 QORBOBO 2027</h1>
 
-        <p>
-            Tilaklar yoziladi. Sirlar saqlanadi.
-            Sovg‘alar yarim tunda ochiladi!
-        </p>
+    <div class="stars"></div>
 
-        <div id="loading">
-            Sehrli olam tayyorlanmoqda...
-        </div>
+    <header class="header">
+        <div class="logo">❄ QORBOBO <span>2027</span></div>
+        <div class="profile" id="profileName">Mehmon 🎅</div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="moon">🌙</div>
+            <div class="snow">❄</div>
+            <p class="subtitle">SEHRLI YANGI YIL OLAMIGA XUSH KELIBSIZ</p>
+            <h1>Orzularingiz<br>ushaladigan <span>tun!</span></h1>
+            <p class="description">
+                Yaqinlaringizga anonim tilaklar yuboring,
+                sirli sovg‘alar tayyorlang va sehrli lahzalarni kuting.
+            </p>
+            <button class="gold-button" onclick="showSection('wishes')">
+                ✨ Sehrni boshlash
+            </button>
+        </section>
+
+        <section class="countdown-card">
+            <p>🎄 Sehrli lahzaga tayyormisiz?</p>
+            <h2>2027-yil — yangi orzular vaqti</h2>
+            <p class="small-text">Sovg‘alar 1-yanvar kuni ochiladi!</p>
+        </section>
+
+        <section class="features">
+            <h2>Sehrli imkoniyatlar</h2>
+
+            <div class="feature-card" onclick="showSection('wishes')">
+                <div class="feature-icon">💌</div>
+                <div>
+                    <h3>Anonim tilak</h3>
+                    <p>Yaqinlaringizga sirli tilak yuboring.</p>
+                </div>
+                <span>›</span>
+            </div>
+
+            <div class="feature-card" onclick="showSection('gifts')">
+                <div class="feature-icon">🎁</div>
+                <div>
+                    <h3>Sirli sovg‘a</h3>
+                    <p>O‘zingizga xos sovg‘a tayyorlang.</p>
+                </div>
+                <span>›</span>
+            </div>
+
+            <div class="feature-card" onclick="showSection('invite')">
+                <div class="feature-icon">⭐</div>
+                <div>
+                    <h3>Do‘stlarni taklif qilish</h3>
+                    <p>Shaxsiy havolangizni ulashing.</p>
+                </div>
+                <span>›</span>
+            </div>
+        </section>
+
+        <section id="wishes" class="content-section hidden">
+            <h2>💌 Anonim tilak yuborish</h2>
+            <label for="recipient">Do‘stingizning maxsus kodi</label>
+            <input id="recipient" placeholder="Masalan: QORBOBO123">
+            <label for="wishText">Tilagingiz</label>
+            <textarea id="wishText" maxlength="1000"
+                placeholder="Yuragingizdagi eng yaxshi tilaklarni yozing..."></textarea>
+            <button class="gold-button" onclick="sendWish()">
+                Tilakni yuborish ✨
+            </button>
+            <button class="back-button" onclick="showSection('home')">Orqaga</button>
+        </section>
+
+        <section id="gifts" class="content-section hidden">
+            <h2>🎁 Sirli sovg‘alar</h2>
+            <p>Bu yerda o‘zingizga xos sovg‘a va tabrik tayyorlaysiz.</p>
+            <div class="gift-preview">🎁</div>
+            <p class="small-text">Sovg‘alar 2027-yil 1-yanvarda ochiladi.</p>
+            <button class="back-button" onclick="showSection('home')">Orqaga</button>
+        </section>
+
+        <section id="invite" class="content-section hidden">
+            <h2>⭐ Do‘stlaringizni taklif qiling</h2>
+            <p>Shaxsiy taklif havolangiz backend ulangandan so‘ng shu yerda ko‘rinadi.</p>
+            <button class="back-button" onclick="showSection('home')">Orqaga</button>
+        </section>
     </main>
+
+    <footer>
+        <p>❄ QORBOBO 2027</p>
+        <p>Sehr har bir ezgu tilakdan boshlanadi.</p>
+    </footer>
+
+    <script src="app.js"></script>
 </body>
 </html>
