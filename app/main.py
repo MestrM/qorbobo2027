@@ -12,7 +12,7 @@ from aiogram import Bot, Dispatcher
 
 from app.core.config import settings
 from app.bot.handlers.router import main_router
-from app.database.init_db import init_db
+from app.models import init_db
 from app.api.users import router as users_router
 from app.api.wishes import router as wishes_router
 logging.basicConfig(
