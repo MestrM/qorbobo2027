@@ -6,17 +6,23 @@ from sqlalchemy import select, text
 from app.database.base import Base
 from app.database.connection import engine, AsyncSessionLocal
 
-# Barcha modellarni import qilish metadata ro'yxatga olinishini ta'minlaydi.
+# Barcha modellarni import qilish
+# Bu Base.metadata orqali barcha jadvallar yaratilishini ta'minlaydi.
 from app.models.user import User, generate_user_code
 from app.models.wish import Wish
 from app.models.question import Question, Answer
-
-# Agar ushbu modellar mavjud bo'lsa, ularni ham import qilish kerak:
-# from app.models.sack import SackGift
+from app.models.custom_question import CustomQuestion
+from app.models.gift import Gift
+from app.models.gift_design import GiftDesign
+from app.models.gift_media import GiftMedia
+from app.models.letter import GiftLetter
+from app.models.notification import Notification
+from app.models.question_category import QuestionCategory
+from app.models.sack import SackGift
 
 
 async def init_db():
-    """Jadvallarni yaratadi va eski foydalanuvchilarga kod beradi."""
+    """Barcha jadvallarni yaratadi va user_code ni yangilaydi."""
 
     # 1. Barcha modellar jadvallarini yaratish.
     async with engine.begin() as conn:
