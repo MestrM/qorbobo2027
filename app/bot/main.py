@@ -1,10 +1,10 @@
+
+"""QORBOBO 2027 Telegram botini mustaqil ishga tushirish."""
+
 import asyncio
 import logging
 
-from aiogram import Bot, Dispatcher
-
-from app.core.config import settings
-from app.bot.handlers.router import main_router
+from app.bot.loader import bot, dispatcher
 
 
 async def main():
@@ -13,12 +13,8 @@ async def main():
         format="%(asctime)s - %(levelname)s - %(message)s",
     )
 
-    bot = Bot(token=settings.BOT_TOKEN)
-    dispatcher = Dispatcher()
-
-    dispatcher.include_router(main_router)
-
     try:
+        await bot.delete_webhook(drop_pending_updates=False)
         await dispatcher.start_polling(bot)
     finally:
         await bot.session.close()
