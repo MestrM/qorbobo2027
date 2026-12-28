@@ -1,11 +1,7 @@
 from datetime import datetime, timezone
 
 from sqlalchemy import (
-    String,
-    Text,
-    DateTime,
-    ForeignKey,
-    Boolean,
+    String, Text, DateTime, ForeignKey, Boolean
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -15,19 +11,18 @@ from app.database.base import Base
 class Question(Base):
     __tablename__ = "questions"
 
-    id: Mapped[int] = mapped_column(
-        primary_key=True,
-        index=True,
-    )
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
 
     owner_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
     )
 
-    text: Mapped[str] = mapped_column(
-        Text,
-        nullable=False,
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+
+    # Bir nechta savolni bitta ulashish havolasiga biriktiradi.
+    share_token: Mapped[str | None] = mapped_column(
+        String(64), nullable=True, index=True
     )
 
     created_at: Mapped[datetime] = mapped_column(
@@ -40,10 +35,7 @@ class Question(Base):
 class Answer(Base):
     __tablename__ = "answers"
 
-    id: Mapped[int] = mapped_column(
-        primary_key=True,
-        index=True,
-    )
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
 
     question_id: Mapped[int] = mapped_column(
         ForeignKey("questions.id", ondelete="CASCADE"),
@@ -55,15 +47,15 @@ class Answer(Base):
         nullable=True,
     )
 
-    answer_text: Mapped[str] = mapped_column(
-        Text,
-        nullable=False,
+    # Javob bergan do‘st o‘zi yozadigan ism.
+    responder_name: Mapped[str] = mapped_column(
+        String(100), nullable=False, default="Anonim"
     )
 
+    answer_text: Mapped[str] = mapped_column(Text, nullable=False)
+
     is_anonymous: Mapped[bool] = mapped_column(
-        Boolean,
-        default=True,
-        nullable=False,
+        Boolean, default=False, nullable=False
     )
 
     created_at: Mapped[datetime] = mapped_column(
