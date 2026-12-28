@@ -1,4 +1,3 @@
-
 import asyncio
 import logging
 from contextlib import asynccontextmanager
@@ -7,9 +6,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
-from app.core.config import settings
-from app.bot.loader import bot, dispatcher
-
+from app.bot.main import bot, dispatcher
 from app.models import init_db
 
 from app.api.users import router as users_router
@@ -44,19 +41,22 @@ async def lifespan(app: FastAPI):
         dispatcher.start_polling(bot)
     )
 
-    yield
-
-    logging.info("Telegram bot to'xtatilmoqda...")
-
-    await dispatcher.stop_polling()
-    bot_task.cancel()
-
     try:
-        await bot_task
-    except asyncio.CancelledError:
-        pass
+        yield
+    finally:
+        logging.info("Telegram bot to'xtatilmoqda...")
 
-    await bot.session.close()
+        await dispatcher.stop_polling()
+
+        if not bot_task.done():
+            bot_task.cancel()
+
+        try:
+            await bot_task
+        except asyncio.CancelledError:
+            pass
+
+        await bot.session.close()
 
 
 app = FastAPI(
@@ -87,5 +87,7 @@ async def home():
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "app": "QORBOBO 2027"}
-
+    return {
+        "status": "ok",
+        "app": "QORBOBO 2027"
+    }
