@@ -1,4 +1,4 @@
-```python
+
 import asyncio
 import logging
 from contextlib import asynccontextmanager
@@ -88,4 +88,4 @@ async def home():
 @app.get("/health")
 async def health():
     return {"status": "ok", "app": "QORBOBO 2027"}
-```
+
