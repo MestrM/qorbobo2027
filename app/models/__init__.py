@@ -1,11 +1,10 @@
-"""QORBOBO 2027 — ma'lumotlar bazasini boshqarish."""
 
 from sqlalchemy import select, text
 
 from app.database.base import Base
 from app.database.connection import engine, AsyncSessionLocal
 
-# Barcha modellar
+# Barcha modellarni import qilish — create_all ularni ko'rishi uchun
 from app.models.user import User, generate_user_code
 from app.models.wish import Wish
 from app.models.question import Question, Answer
@@ -20,23 +19,21 @@ from app.models.sack import SackGift
 
 
 async def init_db():
-    """Barcha jadvallarni yaratish va bazani yangilash."""
-
     # 1. Jadvallarni yaratish
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
-        # 2. Users jadvalini yangilash
+        # USERS jadvali
         await conn.execute(text("""
             ALTER TABLE users
             ADD COLUMN IF NOT EXISTS user_code VARCHAR(8)
         """))
 
-        # 3. Gifts jadvalini yangilash
+        # GIFTS jadvali
         await conn.execute(text("""
             ALTER TABLE gifts
-            ADD COLUMN IF NOT EXISTS sender_name
-            VARCHAR(100) NOT NULL DEFAULT 'Noma''lum'
+            ADD COLUMN IF NOT EXISTS sender_name VARCHAR(100)
+            NOT NULL DEFAULT 'Noma''lum'
         """))
 
         await conn.execute(text("""
@@ -44,7 +41,7 @@ async def init_db():
             ADD COLUMN IF NOT EXISTS recipient_name VARCHAR(100)
         """))
 
-        # 4. Eski ID ustunlarini majburiy bo'lmagan qilish
+        # Eski gift ustunlarini nullable qilish
         await conn.execute(text("""
             DO $$
             BEGIN
@@ -70,12 +67,29 @@ async def init_db():
             END $$;
         """))
 
-    # 5. Eski foydalanuvchilarga maxsus kod berish
+        # QUESTIONS jadvali
+        await conn.execute(text("""
+            ALTER TABLE questions
+            ADD COLUMN IF NOT EXISTS share_token VARCHAR(64)
+        """))
+
+        await conn.execute(text("""
+            CREATE INDEX IF NOT EXISTS ix_questions_share_token
+            ON questions (share_token)
+        """))
+
+        # ANSWERS jadvali
+        await conn.execute(text("""
+            ALTER TABLE answers
+            ADD COLUMN IF NOT EXISTS responder_name VARCHAR(100)
+            NOT NULL DEFAULT 'Anonim'
+        """))
+
+    # 2. Eski foydalanuvchilarga user_code berish
     async with AsyncSessionLocal() as db:
         result = await db.execute(
             select(User).where(User.user_code.is_(None))
         )
-
         users = result.scalars().all()
 
         for user in users:
@@ -83,9 +97,7 @@ async def init_db():
                 code = generate_user_code()
 
                 exists = await db.execute(
-                    select(User.id).where(
-                        User.user_code == code
-                    )
+                    select(User.id).where(User.user_code == code)
                 )
 
                 if exists.scalar_one_or_none() is None:
@@ -94,11 +106,10 @@ async def init_db():
 
         await db.commit()
 
-    # 6. Indeks va cheklovlar
+    # 3. user_code uchun UNIQUE index va NOT NULL
     async with engine.begin() as conn:
         await conn.execute(text("""
-            CREATE UNIQUE INDEX IF NOT EXISTS
-            ix_users_user_code
+            CREATE UNIQUE INDEX IF NOT EXISTS ix_users_user_code
             ON users (user_code)
         """))
 
