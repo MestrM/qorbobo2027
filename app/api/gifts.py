@@ -15,23 +15,26 @@ TASHKENT = ZoneInfo("Asia/Tashkent")
 UNLOCK_TIME = datetime(2027, 1, 1, 0, 0, tzinfo=TASHKENT)
 
 
-def gifts_are_unlocked() -> bool:
+def gifts_are_unlocked():
     return datetime.now(TASHKENT) >= UNLOCK_TIME
 
 
 @router.post("/")
 async def create_gift(
-    gift_data: GiftCreate,
+    data: GiftCreate,
     db: AsyncSession = Depends(get_db),
 ):
     gift = Gift(
-        sender_name=gift_data.sender_name,
-        recipient_name=gift_data.recipient_name,
-        title=gift_data.title,
-        message=gift_data.message,
-        box_color=gift_data.box_color,
-        ribbon_color=gift_data.ribbon_color,
-        sticker=gift_data.sticker,
+        sender_name=data.sender_name.strip(),
+        recipient_name=(
+            data.recipient_name.strip()
+            if data.recipient_name else None
+        ),
+        title=data.title.strip(),
+        message=data.message.strip(),
+        box_color=data.box_color,
+        ribbon_color=data.ribbon_color,
+        sticker=data.sticker,
     )
 
     db.add(gift)
@@ -39,11 +42,12 @@ async def create_gift(
     await db.refresh(gift)
 
     return {
+        "success": True,
         "id": gift.id,
+        "share_url": f"/gift/{gift.id}",
         "sender_name": gift.sender_name,
         "title": gift.title,
         "created_at": gift.created_at,
-        "is_opened": gift.is_opened,
     }
 
 
@@ -58,7 +62,7 @@ async def get_gift(
     gift = result.scalar_one_or_none()
 
     if gift is None:
-        raise HTTPException(status_code=404, detail="Gift not found")
+        raise HTTPException(404, "Sovg'a topilmadi.")
 
     unlocked = gifts_are_unlocked()
 
@@ -73,4 +77,8 @@ async def get_gift(
         "box_color": gift.box_color,
         "ribbon_color": gift.ribbon_color,
         "sticker": gift.sticker,
+        "unlock_message": (
+            None if unlocked
+            else "Sovg'a 2027-yil 1-yanvar 00:00 da ochiladi."
+        ),
     }
