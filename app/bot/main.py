@@ -1,9 +1,21 @@
-"""QORBOBO 2027 Telegram botini mustaqil ishga tushirish."""
+
+"""QORBOBO 2027 Telegram botining asosiy moduli."""
 
 import asyncio
 import logging
 
-from app.bot.loader import bot, dispatcher
+from aiogram import Bot, Dispatcher
+
+from app.core.config import settings
+from app.bot.handlers.router import main_router
+
+
+# Bot va Dispatcher yagona nusxada yaratiladi.
+bot = Bot(token=settings.BOT_TOKEN)
+dispatcher = Dispatcher()
+
+# Asosiy router ulanadi.
+dispatcher.include_router(main_router)
 
 
 async def main():
