@@ -1,4 +1,3 @@
-
 """QORBOBO 2027 FastAPI va Telegram Mini App serveri."""
 
 import asyncio
