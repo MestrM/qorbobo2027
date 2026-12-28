@@ -1,11 +1,9 @@
-```javascript
-/* =========================================
-   QORBOBO 2027 — ASOSIY JAVASCRIPT
-   ========================================= */
+"use strict";
 
-/* 1. Telegram Web App ulanishi */
+/* QORBOBO 2027 — yagona boshqaruv */
 
 const tg = window.Telegram?.WebApp;
+const $ = id => document.getElementById(id);
 
 if (tg) {
     tg.ready();
@@ -14,359 +12,318 @@ if (tg) {
     try {
         tg.setHeaderColor("#081629");
         tg.setBackgroundColor("#081629");
-    } catch (error) {
-        console.warn("Telegram rang sozlamasi qo'llab-quvvatlanmadi.");
-    }
+    } catch (e) {}
 }
 
-/* 2. HTML elementlarini olish */
-
-const elements = {
-    userName: document.getElementById("user-name"),
-    profileName: document.getElementById("profile-name"),
-    username: document.getElementById("telegram-username"),
-    userCode: document.getElementById("user-code"),
-
-    recipientCode: document.getElementById("recipient-code"),
-    wishMessage: document.getElementById("wish-message"),
-    sendWishButton: document.getElementById("send-wish-button"),
-    wishStatus: document.getElementById("wish-status"),
-
-    createGiftButton: document.getElementById("create-gift-button"),
-    giftStatus: document.getElementById("gift-status"),
-
-    inviteLink: document.getElementById("invite-link"),
-    copyInviteButton: document.getElementById("copy-invite-button"),
-    inviteStatus: document.getElementById("invite-status")
+const state = {
+    currentPage: "home",
+    giftId: null
 };
 
-/* 3. Telegram foydalanuvchisi */
-
-function getTelegramUser() {
+function telegramUser() {
     return tg?.initDataUnsafe?.user || null;
 }
 
-function showUserInformation() {
-    const user = getTelegramUser();
-
-    if (!user) {
-        if (elements.userName) elements.userName.textContent = "Aziz mehmon!";
-        if (elements.profileName) elements.profileName.textContent = "Aziz mehmon!";
-        if (elements.username) elements.username.textContent = "Telegram orqali ochilmagan";
-        return;
-    }
-
-    const fullName = [
-        user.first_name,
-        user.last_name
-    ].filter(Boolean).join(" ");
-
-    if (elements.userName) {
-        elements.userName.textContent = fullName || "Aziz mehmon!";
-    }
-
-    if (elements.profileName) {
-        elements.profileName.textContent = fullName || "Aziz mehmon!";
-    }
-
-    if (elements.username) {
-        elements.username.textContent = user.username
-            ? "@" + user.username
-            : "Username mavjud emas";
-    }
+function showStatus(id, message, error = false) {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = message;
+    el.classList.toggle("error", error);
 }
 
-/* 4. Sahifalar o'rtasida o'tish */
+function showPage(name) {
+    const page = $(name);
+    if (!page || !page.classList.contains("page")) return;
 
-function showPage(pageName) {
-    const pages = document.querySelectorAll(".page");
-    const navItems = document.querySelectorAll(".nav-item");
+    document.querySelectorAll(".page").forEach(p =>
+        p.classList.toggle("active", p.id === name)
+    );
 
-    const selectedPage = document.getElementById(pageName);
+    document.querySelectorAll(".nav-item").forEach(button =>
+        button.classList.toggle("active", button.dataset.page === name)
+    );
 
-    if (!selectedPage) {
-        console.warn("Sahifa topilmadi:", pageName);
-        return;
-    }
+    $("gift-view")?.classList.add("hidden");
 
-    pages.forEach(page => page.classList.remove("active"));
-    selectedPage.classList.add("active");
+    state.currentPage = name;
+    window.scrollTo({ top: 0, behavior: "smooth" });
 
-    navItems.forEach(item => {
-        item.classList.toggle("active", item.dataset.page === pageName);
-    });
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
-
-    if (tg?.HapticFeedback) {
-        tg.HapticFeedback.selectionChanged();
-    }
+    tg?.HapticFeedback?.selectionChanged();
 }
 
-/* 5. Navigatsiya tugmalari */
+function initializeUser() {
+    const user = telegramUser();
 
-document.querySelectorAll("[data-page]").forEach(button => {
-    button.addEventListener("click", () => {
-        showPage(button.dataset.page);
-    });
-});
+    if (!user) return;
 
-/* 6. Telegram orqaga qaytish tugmasi */
+    const name = [user.first_name, user.last_name]
+        .filter(Boolean).join(" ") || "Mehmon";
 
-if (tg?.BackButton) {
-    tg.BackButton.onClick(() => {
-        showPage("home");
-        tg.BackButton.hide();
-    });
+    $("user-name").textContent = name;
+    $("profile-name").textContent = name;
+    $("gift-sender").value = name;
+
+    $("telegram-username").textContent = user.username
+        ? "@" + user.username
+        : "Username mavjud emas";
 }
 
-/* 7. Holat xabarlari */
+/* Profil ma'lumotlari — mavjud API */
 
-function showStatus(element, message, type = "success") {
-    if (!element) return;
-
-    element.textContent = message;
-    element.classList.toggle("error", type === "error");
-}
-
-/* 8. Profilni serverdan yuklash */
-
-async function initializeProfile() {
-    showUserInformation();
-
-    if (!tg?.initData) {
-        if (elements.userCode) {
-            elements.userCode.textContent = "Telegram orqali oching";
-        }
-        return;
-    }
+async function loadProfile() {
+    if (!tg?.initData) return;
 
     try {
         const response = await fetch("/api/users/me", {
-            method: "GET",
             headers: {
-                "Authorization": `tma ${tg.initData}`
+                Authorization: `tma ${tg.initData}`
             }
         });
 
-        const result = await response.json();
+        if (!response.ok) return;
 
-        if (!response.ok) {
-            throw new Error(
-                result.detail || "Profilni yuklab bo'lmadi."
-            );
+        const data = await response.json();
+
+        if (data.user_code) {
+            $("user-code").textContent = data.user_code;
         }
 
-        if (elements.userCode) {
-            elements.userCode.textContent = result.user_code;
+        if (data.first_name) {
+            $("user-name").textContent = data.first_name;
+            $("profile-name").textContent = data.first_name;
+            $("gift-sender").value = data.first_name;
         }
 
-        const inviteLink =
-            `https://t.me/Qorbobo2027_OfficialBot?start=${result.user_code}`;
-
-        if (elements.inviteLink) {
-            elements.inviteLink.textContent = inviteLink;
+        if (data.username) {
+            $("telegram-username").textContent = "@" + data.username;
         }
-
-        if (elements.userName && result.first_name) {
-            elements.userName.textContent = result.first_name;
-        }
-
-        if (elements.profileName && result.first_name) {
-            elements.profileName.textContent = result.first_name;
-        }
-
-        if (elements.username) {
-            elements.username.textContent = result.username
-                ? "@" + result.username
-                : "Username mavjud emas";
-        }
-
     } catch (error) {
-        console.error("Profilni yuklash xatosi:", error);
-
-        if (elements.userCode) {
-            elements.userCode.textContent = "Yuklashda xatolik";
-        }
+        console.error("Profil xatosi:", error);
     }
 }
 
-/* 9. Tilak formasini tekshirish */
+/* Barcha navigatsiya tugmalari */
 
-function validateWish() {
-    const recipientCode =
-        elements.recipientCode?.value.trim() || "";
+document.addEventListener("click", event => {
+    const nav = event.target.closest("[data-page]");
+    const open = event.target.closest("[data-open-page]");
 
-    const message =
-        elements.wishMessage?.value.trim() || "";
+    if (nav) showPage(nav.dataset.page);
+    if (open) showPage(open.dataset.openPage);
+});
 
-    if (!/^[A-Za-z0-9]{8}$/.test(recipientCode)) {
-        showStatus(
-            elements.wishStatus,
-            "Maxsus kod 8 ta harf yoki raqamdan iborat bo'lishi kerak.",
-            "error"
-        );
-        return false;
-    }
+/* Sovg'a dizayni preview */
 
-    if (!message) {
-        showStatus(
-            elements.wishStatus,
-            "Tilak matnini kiriting.",
-            "error"
-        );
-        return false;
-    }
+const colorMap = {
+    red: "#b92736",
+    blue: "#2366ad",
+    green: "#21834d",
+    gold: "#b58a24",
+    purple: "#7545a3",
+    white: "#e7e7e7"
+};
 
-    if (message.length > 2000) {
-        showStatus(
-            elements.wishStatus,
-            "Tilak 2000 belgidan oshmasligi kerak.",
-            "error"
-        );
-        return false;
-    }
+function updateGiftPreview() {
+    const color = $("box-color").value;
+    const sticker = $("gift-sticker").value;
+    const title = $("gift-title").value.trim();
 
-    return true;
+    $("preview-box").style.background = colorMap[color] || colorMap.red;
+    $("preview-sticker").textContent = sticker;
+    $("preview-title").textContent = title || "Yangi yil mo‘jizasi";
 }
 
-/* 10. Tilakni serverga yuborish */
+["box-color", "ribbon-color", "gift-sticker", "gift-title"]
+    .forEach(id => $(id)?.addEventListener("input", updateGiftPreview));
 
-async function sendWish() {
-    if (!tg?.initData) {
-        showStatus(
-            elements.wishStatus,
-            "Mini App'ni Telegram ichida oching.",
-            "error"
-        );
+/* Sovg'a yaratish */
+
+async function createGift() {
+    const sender = $("gift-sender").value.trim();
+    const recipient = $("gift-recipient").value.trim();
+    const title = $("gift-title").value.trim();
+    const message = $("gift-message").value.trim();
+    const button = $("create-gift-button");
+
+    if (!sender || !title || !message) {
+        showStatus("gift-status", "Ism, sovg‘a nomi va xabarni kiriting.", true);
         return;
     }
 
-    if (!validateWish()) return;
+    if (sender.length > 100 || title.length > 100 || message.length > 5000) {
+        showStatus("gift-status", "Kiritilgan matn uzunligini tekshiring.", true);
+        return;
+    }
 
-    const recipientCode = elements.recipientCode.value.trim().toUpperCase();
-    const message = elements.wishMessage.value.trim();
-    const button = elements.sendWishButton;
-
-    if (button) button.disabled = true;
-
-    showStatus(elements.wishStatus, "Tilak yuborilmoqda...");
+    button.disabled = true;
+    showStatus("gift-status", "Sovg‘a tayyorlanmoqda...");
 
     try {
-        const response = await fetch("/api/wishes/send", {
+        const response = await fetch("/api/gifts/", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `tma ${tg.initData}`
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                recipient_code: recipientCode,
-                message: message
+                sender_name: sender,
+                recipient_name: recipient || null,
+                title,
+                message,
+                box_color: $("box-color").value,
+                ribbon_color: $("ribbon-color").value,
+                sticker: $("gift-sticker").value
             })
         });
 
-        const result = await response.json();
+        const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(
-                result.detail || "Tilakni yuborishda xatolik."
-            );
+            throw new Error(data.detail || "Sovg‘ani yaratib bo‘lmadi.");
         }
 
-        showStatus(
-            elements.wishStatus,
-            result.message || "Tilagingiz yuborildi!"
-        );
+        const link = `${location.origin}/?gift=${data.id}`;
 
-        elements.wishMessage.value = "";
-        elements.recipientCode.value = "";
+        $("gift-share-link").value = link;
+        $("gift-share-area").classList.remove("hidden");
 
-        if (tg?.HapticFeedback) {
-            tg.HapticFeedback.notificationOccurred("success");
-        }
+        showStatus("gift-status", "🎉 Sovg‘angiz yaratildi!");
+        tg?.HapticFeedback?.notificationOccurred("success");
 
     } catch (error) {
-        console.error("Tilak yuborish xatosi:", error);
-
-        showStatus(
-            elements.wishStatus,
-            error.message || "Server bilan bog'lanishda xatolik.",
-            "error"
-        );
-
-        if (tg?.HapticFeedback) {
-            tg.HapticFeedback.notificationOccurred("error");
-        }
-
+        showStatus("gift-status", error.message, true);
+        tg?.HapticFeedback?.notificationOccurred("error");
     } finally {
-        if (button) button.disabled = false;
+        button.disabled = false;
     }
 }
 
-/* 11. Tilak tugmasi — faqat bitta hodisa */
+$("create-gift-button")?.addEventListener("click", createGift);
 
-elements.sendWishButton?.addEventListener("click", sendWish);
+/* Havolani nusxalash */
 
-/* 12. Sovg'a yaratish tugmasi */
-
-elements.createGiftButton?.addEventListener("click", () => {
-    showStatus(
-        elements.giftStatus,
-        "Sovg'a yaratish funksiyasi keyingi bosqichda ulanadi."
-    );
-});
-
-/* 13. Taklif havolasini nusxalash */
-
-elements.copyInviteButton?.addEventListener("click", async () => {
-    const link = elements.inviteLink?.textContent.trim() || "";
-
-    if (
-        !link ||
-        link === "Havola hali yaratilmagan" ||
-        !link.includes("?start=")
-    ) {
-        showStatus(
-            elements.inviteStatus,
-            "Shaxsiy taklif havolasi hali yaratilmagan.",
-            "error"
-        );
+async function copyText(text) {
+    if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
         return;
     }
 
+    const input = document.createElement("textarea");
+    input.value = text;
+    document.body.appendChild(input);
+    input.select();
+    const success = document.execCommand("copy");
+    input.remove();
+
+    if (!success) throw new Error("Nusxalash bajarilmadi.");
+}
+
+$("copy-gift-link")?.addEventListener("click", async () => {
     try {
-        await navigator.clipboard.writeText(link);
-
-        showStatus(
-            elements.inviteStatus,
-            "Taklif havolasi nusxalandi!"
-        );
-
-        if (tg?.HapticFeedback) {
-            tg.HapticFeedback.notificationOccurred("success");
-        }
-
-    } catch (error) {
-        console.error("Havolani nusxalash xatosi:", error);
-
-        showStatus(
-            elements.inviteStatus,
-            "Havolani nusxalab bo'lmadi.",
-            "error"
-        );
+        await copyText($("gift-share-link").value);
+        showStatus("gift-status", "Havola nusxalandi!");
+    } catch (e) {
+        showStatus("gift-status", e.message, true);
     }
 });
 
-/* 14. Ilovani ishga tushirish */
+$("copy-invite-button")?.addEventListener("click", async () => {
+    try {
+        await copyText($("invite-link").value);
+        showStatus("invite-status", "Taklif havolasi nusxalandi!");
+    } catch (e) {
+        showStatus("invite-status", e.message, true);
+    }
+});
+
+/* Telegram orqali ulashish */
+
+function shareTelegram(url, text) {
+    const shareUrl =
+        "https://t.me/share/url?url=" +
+        encodeURIComponent(url) +
+        "&text=" + encodeURIComponent(text);
+
+    if (tg?.openTelegramLink) {
+        tg.openTelegramLink(shareUrl);
+    } else {
+        window.open(shareUrl, "_blank");
+    }
+}
+
+$("share-gift-link")?.addEventListener("click", () => {
+    shareTelegram($("gift-share-link").value, "Senga Yangi yil sovg‘am bor! 🎁");
+});
+
+$("share-invite-button")?.addEventListener("click", () => {
+    shareTelegram(
+        $("invite-link").value,
+        "QORBOBO 2027 ga qo‘shil! 🎄"
+    );
+});
+
+/* Sovg'ani ko'rish */
+
+async function openGift(id) {
+    showPage("home");
+    $("gift-view").classList.remove("hidden");
+    $("gift-view-content").textContent = "Sovg‘a yuklanmoqda...";
+
+    try {
+        const response = await fetch(`/api/gifts/${encodeURIComponent(id)}`);
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Sovg‘a topilmadi.");
+        }
+
+        const content = $("gift-view-content");
+        content.replaceChildren();
+
+        const heading = document.createElement("h3");
+        heading.textContent = `${data.sticker || "🎁"} ${data.title}`;
+        content.appendChild(heading);
+
+        if (!data.is_opened) {
+            const waiting = document.createElement("p");
+            waiting.textContent = data.unlock_message ||
+                "Sovg‘a belgilangan vaqtda ochiladi.";
+            content.appendChild(waiting);
+        } else {
+            const message = document.createElement("div");
+            message.className = "gift-message";
+            message.textContent = data.message || "";
+
+            const sender = document.createElement("p");
+            sender.textContent = `— ${data.sender_name}`;
+
+            content.append(message, sender);
+        }
+
+    } catch (error) {
+        $("gift-view-content").textContent = error.message;
+    }
+}
+
+$("close-gift-button")?.addEventListener("click", () => {
+    $("gift-view").classList.add("hidden");
+    showPage("home");
+});
+
+/* Ilovani ishga tushirish */
 
 async function initializeApp() {
-    await initializeProfile();
-    showPage("home");
+    initializeUser();
+    updateGiftPreview();
+    await loadProfile();
 
-    console.log("QORBOBO 2027 Mini App ishga tushdi.");
+    const params = new URLSearchParams(location.search);
+    const giftId = params.get("gift");
+
+    if (giftId && /^\d+$/.test(giftId)) {
+        await openGift(giftId);
+    } else {
+        showPage("home");
+    }
+
+    console.log("QORBOBO 2027 tayyor.");
 }
 
 if (document.readyState === "loading") {
@@ -374,4 +331,12 @@ if (document.readyState === "loading") {
 } else {
     initializeApp();
 }
-```
+
+if (tg?.BackButton) {
+    tg.BackButton.onClick(() => {
+        if (!$("gift-view").classList.contains("hidden")) {
+            $("gift-view").classList.add("hidden");
+        }
+        showPage("home");
+    });
+}
