@@ -1,91 +1,91 @@
-
+```python
 import asyncio
 import logging
-from contextlib import asynccontextmanager, suppress
-from pathlib import Path
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from aiogram import Bot, Dispatcher
-
+from fastapi.responses import FileResponse
 
 from app.core.config import settings
-from app.bot.handlers.router import main_router
+from app.bot.loader import bot, dispatcher
+
 from app.models import init_db
+
 from app.api.users import router as users_router
 from app.api.wishes import router as wishes_router
+
+
 logging.basicConfig(
     level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s",
+    format="%(asctime)s - %(levelname)s - %(message)s"
 )
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-WEB_DIR = BASE_DIR / "web"
-
-bot = Bot(token=settings.BOT_TOKEN)
-dispatcher = Dispatcher()
-dispatcher.include_router(main_router)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    logging.info("Ma'lumotlar bazasi yangilanmoqda...")
+
+    await init_db()
+
+    logging.info("Ma'lumotlar bazasi tayyor!")
     logging.info("Telegram bot ulanishi tekshirilmoqda...")
-logging.info("Ma'lumotlar bazasi yangilanmoqda...")
-await init_db()
-logging.info("Ma'lumotlar bazasi tayyor!")
+
     await bot.delete_webhook(drop_pending_updates=False)
 
     bot_info = await bot.get_me()
-    logging.info("Telegram bot ulandi: @%s", bot_info.username)
+
+    logging.info(
+        "Telegram bot ulandi: @%s",
+        bot_info.username
+    )
 
     bot_task = asyncio.create_task(
         dispatcher.start_polling(bot)
     )
 
-    def log_task_error(task):
-        if task.cancelled():
-            return
+    yield
 
-        error = task.exception()
-        if error:
-            logging.error(
-                "Telegram polling xatosi: %s",
-                error,
-                exc_info=(type(error), error, error.__traceback__),
-            )
+    logging.info("Telegram bot to'xtatilmoqda...")
 
-    bot_task.add_done_callback(log_task_error)
+    await dispatcher.stop_polling()
+    bot_task.cancel()
 
     try:
-        yield
-    finally:
-        bot_task.cancel()
-        with suppress(asyncio.CancelledError):
-            await bot_task
-        await bot.session.close()
+        await bot_task
+    except asyncio.CancelledError:
+        pass
+
+    await bot.session.close()
 
 
 app = FastAPI(
     title="QORBOBO 2027",
-    description="QORBOBO 2027 Telegram bot va Web API",
+    description="QORBOBO 2027 Telegram Mini App API",
     version="1.0.0",
-    lifespan=lifespan,
+    lifespan=lifespan
 )
+
+
+# API routerlar
 app.include_router(users_router, prefix="/api")
 app.include_router(wishes_router, prefix="/api")
+
+
+# Statik fayllar
 app.mount(
     "/static",
-    StaticFiles(directory=WEB_DIR),
-    name="static",
+    StaticFiles(directory="web"),
+    name="static"
 )
 
 
 @app.get("/")
 async def home():
-    return FileResponse(WEB_DIR / "index.html")
+    return FileResponse("web/index.html")
 
 
 @app.get("/health")
-async def health_check():
-    return {"status": "healthy"}
+async def health():
+    return {"status": "ok", "app": "QORBOBO 2027"}
+```
