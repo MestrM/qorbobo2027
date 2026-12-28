@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.bot.loader import bot, dispatcher
+from app.bot.main import bot, dispatcher
 from app.models import init_db
 
 from app.api.users import router as users_router
