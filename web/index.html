@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -5,76 +6,210 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#081629">
     <title>QORBOBO 2027</title>
-<link rel="stylesheet" href="/static/css/style.css">
-<script src="/static/js/app.js" defer></script>
-    
-    <script src="/static/app.js" defer></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="/static/js/app.js" defer></script>
 </head>
 <body>
-    <main id="app">
-        <header class="app-header">
-            <div class="moon">🌙</div>
-            <p class="eyebrow">YANGI YIL MO‘JIZASI</p>
-            <h1>🎅 QORBOBO 2027</h1>
-            <p>Tilaklar yoziladi. Sirlar saqlanadi. Sovg‘alar yarim tunda ochiladi!</p>
-            <h2>Salom, <span id="user-name">Aziz mehmon!</span> ✨</h2>
-        </header>
+<main id="app">
+    <header class="app-header">
+        <div class="moon">🌙</div>
+        <p class="eyebrow">YANGI YIL MO‘JIZASI</p>
+        <h1>🎅 QORBOBO 2027</h1>
+        <p>Tilaklar yoziladi. Sirlar saqlanadi. Sovg‘alar yarim tunda ochiladi!</p>
+        <h2>Salom, <span id="user-name">Aziz mehmon!</span> ✨</h2>
+    </header>
 
-        <section id="home" class="page active">
-            <h2>Sehrli olamga xush kelibsiz!</h2>
-            <p>Bu yerda yaqinlaringizga anonim tilaklar yuborishingiz va Yangi yil sovg‘alarini tayyorlashingiz mumkin.</p>
-            <div class="card">
-                <h3>🎁 Yangi yil sovg‘asi</h3>
-                <p>Do‘stlaringiz uchun kutilmagan quvonch tayyorlang!</p>
+    <!-- BOSH SAHIFA -->
+    <section id="home" class="page active">
+        <div class="content-card">
+            <h2>Sehrli olamga xush kelibsiz! 🎄</h2>
+            <p>Do‘stlaringizdan samimiy javoblar oling, savollar yuboring va sovg‘alar tayyorlang.</p>
+            <button data-open-page="questions">💌 Savollar yaratish</button>
+            <button data-open-page="gifts">🎁 Sovg‘a tayyorlash</button>
+        </div>
+
+        <div class="content-card">
+            <h3>Qanday ishlaydi?</h3>
+            <p>1. Savollarni tanlang.</p>
+            <p>2. Havolani do‘stlaringizga yuboring.</p>
+            <p>3. Ular javob va ismlarini yozishadi.</p>
+            <p>4. Javoblarni profilingizdan ko‘rasiz.</p>
+        </div>
+
+        <div id="gift-view" class="content-card hidden">
+            <h2>🎁 Sizga sovg‘a bor!</h2>
+            <div id="gift-view-content">Sovg‘a yuklanmoqda...</div>
+            <button id="close-gift-button" class="secondary-button">Yopish</button>
+        </div>
+    </section>
+
+    <!-- SAVOLLAR -->
+    <section id="questions" class="page">
+        <h2>💌 Savollarim</h2>
+        <p>Do‘stlaringizga bermoqchi bo‘lgan savollaringizni tanlang.</p>
+
+        <div class="content-card">
+            <h3>✨ Namunaviy savollar</h3>
+            <p class="small-muted">Avval 5 ta savol. Yana savollarni ochib, xohlaganingizni tanlang.</p>
+            <div id="featured-questions" class="question-list">
+                Savollar yuklanmoqda...
             </div>
-        </section>
-
-        <section id="wishes" class="page">
-            <h2>💌 Anonim tilak yuborish</h2>
-            <p>Qabul qiluvchining maxsus kodini kiriting.</p>
-            <input id="recipient-code" type="text" placeholder="Masalan: 7K92">
-            <textarea id="wish-message" placeholder="Samimiy tilagingizni yozing..."></textarea>
-            <button id="send-wish-button">Tilak yuborish</button>
-            <p id="wish-status" role="status"></p>
-        </section>
-
-        <section id="gifts" class="page">
-            <h2>🎁 Sovg‘alar</h2>
-            <p>Yaqinlaringiz uchun Yangi yil sovg‘asini tayyorlang.</p>
-            <div class="card">
-                <h3>Sehrli sovg‘a</h3>
-                <p>Sovg‘alar 2027-yil 1-yanvar soat 00:00 da ochiladi.</p>
-                <button id="create-gift-button">Sovg‘a tayyorlash</button>
-                <p id="gift-status" role="status"></p>
+            <button id="show-more-questions" class="secondary-button">Yana savollar</button>
+            <div id="all-questions" class="hidden">
+                <div id="question-categories"></div>
             </div>
-        </section>
+        </div>
 
-        <section id="invite" class="page">
-            <h2>🎄 Do‘stlarni taklif qilish</h2>
+        <div class="content-card">
+            <h3>✍️ O‘z savolingizni yozing</h3>
+            <textarea id="custom-question-input" maxlength="1000"
+                placeholder="Masalan: Men bilan bog‘liq eng esda qolarli kun qaysi?"></textarea>
+            <button id="add-custom-question">Savolni qo‘shish</button>
+            <div id="custom-question-list"></div>
+        </div>
+
+        <div class="content-card">
+            <h3>📋 Tanlangan savollar</h3>
+            <p id="selected-count">Hozircha savol tanlanmagan.</p>
+            <div id="selected-questions"></div>
+            <button id="save-question-set">Havola yaratish</button>
+            <p id="question-status" role="status"></p>
+
+            <div id="question-share-area" class="hidden">
+                <label for="question-share-link">Do‘stlaringizga yuboriladigan havola</label>
+                <input id="question-share-link" readonly>
+                <button id="copy-question-link">Havolani nusxalash</button>
+                <button id="share-question-link">Telegram orqali yuborish</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- DO‘ST JAVOB BERADIGAN OYNA -->
+    <section id="answer-form-page" class="page">
+        <div class="content-card">
+            <h2>💌 Savollarga javob bering</h2>
+            <p>Ismingizni yozing va savollarga javob qoldiring.</p>
+            <label for="responder-name">Ismingiz</label>
+            <input id="responder-name" maxlength="100" placeholder="Ismingizni kiriting">
+            <div id="public-questions-list"></div>
+            <button id="submit-answers">Javoblarni yuborish</button>
+            <p id="answer-status" role="status"></p>
+        </div>
+    </section>
+
+    <!-- KELGAN JAVOBLAR -->
+    <section id="answers" class="page">
+        <h2>📬 Kelgan javoblar</h2>
+        <p>O‘zingiz yaratgan savollar to‘plamlarini tanlang.</p>
+        <div id="my-question-sets" class="content-card">
+            <p>To‘plamlar yuklanmoqda...</p>
+        </div>
+        <div id="received-answers" class="content-card hidden"></div>
+        <p id="answers-status" role="status"></p>
+    </section>
+
+    <!-- SOVG‘ALAR -->
+    <section id="gifts" class="page">
+        <h2>🎁 Sehrli sovg‘a</h2>
+        <p>Yaqiningiz uchun maxsus sovg‘a tayyorlang.</p>
+
+        <div class="content-card">
+            <label for="gift-sender">Sizning ismingiz</label>
+            <input id="gift-sender" maxlength="100" placeholder="Ismingiz">
+
+            <label for="gift-recipient">Kimga?</label>
+            <input id="gift-recipient" maxlength="100" placeholder="Qabul qiluvchining ismi">
+
+            <label for="gift-title">Sovg‘a nomi</label>
+            <input id="gift-title" maxlength="100" placeholder="Yangi yil mo‘jizasi">
+
+            <label for="gift-message">Sovg‘a ichidagi xabar</label>
+            <textarea id="gift-message" maxlength="5000"
+                placeholder="Samimiy tilagingizni yozing..."></textarea>
+
+            <label for="box-color">Quti rangi</label>
+            <select id="box-color">
+                <option value="red">❤️ Qizil</option>
+                <option value="blue">💙 Ko‘k</option>
+                <option value="green">💚 Yashil</option>
+                <option value="gold">💛 Oltin</option>
+                <option value="purple">💜 Binafsha</option>
+                <option value="white">🤍 Oq</option>
+            </select>
+
+            <label for="ribbon-color">Lenta rangi</label>
+            <select id="ribbon-color">
+                <option value="gold">Oltin</option>
+                <option value="red">Qizil</option>
+                <option value="blue">Ko‘k</option>
+                <option value="green">Yashil</option>
+                <option value="purple">Binafsha</option>
+                <option value="white">Oq</option>
+            </select>
+
+            <label for="gift-sticker">Stiker</label>
+            <select id="gift-sticker">
+                <option value="🎅">🎅 Qorbobo</option>
+                <option value="🎄">🎄 Archa</option>
+                <option value="⭐">⭐ Yulduz</option>
+                <option value="❤️">❤️ Yurak</option>
+                <option value="❄️">❄️ Qor parchasi</option>
+                <option value="🎁">🎁 Sovg‘a</option>
+            </select>
+
+            <div class="gift-preview">
+                <h3>Jonli ko‘rinish</h3>
+                <div id="preview-box" class="preview-box">
+                    <span id="preview-sticker">🎅</span>
+                    <span class="preview-ribbon"></span>
+                </div>
+                <h3 id="preview-title">Yangi yil mo‘jizasi</h3>
+            </div>
+
+            <button id="create-gift-button">🎁 Sovg‘ani yaratish</button>
+            <p id="gift-status" role="status"></p>
+
+            <div id="gift-share-area" class="hidden">
+                <label for="gift-share-link">Sovg‘a havolasi</label>
+                <input id="gift-share-link" readonly>
+                <button id="copy-gift-link">Havolani nusxalash</button>
+                <button id="share-gift-link">Telegram orqali yuborish</button>
+            </div>
+        </div>
+        <p class="small-muted">Sovg‘alar 2027-yil 1-yanvar soat 00:00 da ochiladi.</p>
+    </section>
+
+    <!-- TAKLIF -->
+    <section id="invite" class="page">
+        <h2>🎄 Do‘stlarni taklif qilish</h2>
+        <div class="content-card">
             <p>QORBOBO 2027 sehrini do‘stlaringiz bilan bo‘lishing.</p>
-            <div class="card">
-                <p id="invite-link">Havola hali yaratilmagan</p>
-                <button id="copy-invite-button">Havolani nusxalash</button>
-                <p id="invite-status" role="status"></p>
-            </div>
-        </section>
+            <input id="invite-link" readonly>
+            <button id="copy-invite-button">Havolani nusxalash</button>
+            <button id="share-invite-button">Telegram orqali yuborish</button>
+            <p id="invite-status" role="status"></p>
+        </div>
+    </section>
 
-        <section id="profile" class="page">
-            <h2>👤 Mening profilim</h2>
-            <div class="card">
-                <p>Ism: <strong id="profile-name">Aziz mehmon!</strong></p>
-                <p>Telegram: <span id="telegram-username">Telegram orqali ochilmagan</span></p>
-                <p>Maxsus kodingiz: <strong id="user-code">Serverdan kutilmoqda</strong></p>
-            </div>
-        </section>
+    <!-- PROFIL -->
+    <section id="profile" class="page">
+        <h2>👤 Mening profilim</h2>
+        <div class="content-card">
+            <p>Ism: <strong id="profile-name">Mehmon</strong></p>
+            <p>Telegram: <span id="telegram-username">Telegram orqali ochilmagan</span></p>
+            <p>Maxsus kod: <strong id="user-code">Yuklanmoqda...</strong></p>
+            <button data-open-page="answers">📬 Javoblarimni ko‘rish</button>
+        </div>
+    </section>
 
-        <nav class="bottom-nav">
-            <button class="nav-item active" data-page="home">🏠<span>Bosh sahifa</span></button>
-            <button class="nav-item" data-page="wishes">💌<span>Tilaklar</span></button>
-            <button class="nav-item" data-page="gifts">🎁<span>Sovg‘alar</span></button>
-            <button class="nav-item" data-page="invite">🎄<span>Taklif</span></button>
-            <button class="nav-item" data-page="profile">👤<span>Profil</span></button>
-        </nav>
-    </main>
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-page="home">🏠<span>Bosh sahifa</span></button>
+        <button class="nav-item" data-page="questions">💌<span>Savollar</span></button>
+        <button class="nav-item" data-page="answers">📬<span>Javoblar</span></button>
+        <button class="nav-item" data-page="gifts">🎁<span>Sovg‘alar</span></button>
+        <button class="nav-item" data-page="profile">👤<span>Profil</span></button>
+    </nav>
+</main>
 </body>
 </html>
