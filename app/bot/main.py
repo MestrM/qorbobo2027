@@ -1,4 +1,3 @@
-
 """QORBOBO 2027 Telegram botini mustaqil ishga tushirish."""
 
 import asyncio
