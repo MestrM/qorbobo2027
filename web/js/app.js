@@ -60,6 +60,10 @@ function showPage(name) {
     });
 
     state.currentPage = name;
+
+if (name === "answers") {
+    loadMyQuestionSets();
+}
     window.scrollTo({ top: 0, behavior: "smooth" });
 
     tg?.HapticFeedback?.selectionChanged();
