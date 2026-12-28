@@ -1,4 +1,4 @@
-
+```javascript
 /* =========================================
    QORBOBO 2027 — ASOSIY JAVASCRIPT
    ========================================= */
@@ -40,23 +40,19 @@ const elements = {
     inviteStatus: document.getElementById("invite-status")
 };
 
-/* 3. Foydalanuvchi ma'lumotlari */
+/* 3. Telegram foydalanuvchisi */
 
 function getTelegramUser() {
-    if (!tg?.initDataUnsafe?.user) {
-        return null;
-    }
-
-    return tg.initDataUnsafe.user;
+    return tg?.initDataUnsafe?.user || null;
 }
 
 function showUserInformation() {
     const user = getTelegramUser();
 
     if (!user) {
-        elements.userName.textContent = "Aziz mehmon!";
-        elements.profileName.textContent = "Aziz mehmon!";
-        elements.username.textContent = "Telegram orqali ochilmagan";
+        if (elements.userName) elements.userName.textContent = "Aziz mehmon!";
+        if (elements.profileName) elements.profileName.textContent = "Aziz mehmon!";
+        if (elements.username) elements.username.textContent = "Telegram orqali ochilmagan";
         return;
     }
 
@@ -65,12 +61,19 @@ function showUserInformation() {
         user.last_name
     ].filter(Boolean).join(" ");
 
-    elements.userName.textContent = fullName || "Aziz mehmon!";
-    elements.profileName.textContent = fullName || "Aziz mehmon!";
+    if (elements.userName) {
+        elements.userName.textContent = fullName || "Aziz mehmon!";
+    }
 
-    elements.username.textContent = user.username
-        ? "@" + user.username
-        : "Username mavjud emas";
+    if (elements.profileName) {
+        elements.profileName.textContent = fullName || "Aziz mehmon!";
+    }
+
+    if (elements.username) {
+        elements.username.textContent = user.username
+            ? "@" + user.username
+            : "Username mavjud emas";
+    }
 }
 
 /* 4. Sahifalar o'rtasida o'tish */
@@ -86,17 +89,11 @@ function showPage(pageName) {
         return;
     }
 
-    pages.forEach(page => {
-        page.classList.remove("active");
-    });
-
+    pages.forEach(page => page.classList.remove("active"));
     selectedPage.classList.add("active");
 
     navItems.forEach(item => {
-        item.classList.toggle(
-            "active",
-            item.dataset.page === pageName
-        );
+        item.classList.toggle("active", item.dataset.page === pageName);
     });
 
     window.scrollTo({
@@ -126,7 +123,7 @@ if (tg?.BackButton) {
     });
 }
 
-/* 7. Holat xabarlarini chiqarish */
+/* 7. Holat xabarlari */
 
 function showStatus(element, message, type = "success") {
     if (!element) return;
@@ -135,43 +132,99 @@ function showStatus(element, message, type = "success") {
     element.classList.toggle("error", type === "error");
 }
 
-/* 8. Maxfiy tilak formasini tekshirish */
+/* 8. Profilni serverdan yuklash */
+
+async function initializeProfile() {
+    showUserInformation();
+
+    if (!tg?.initData) {
+        if (elements.userCode) {
+            elements.userCode.textContent = "Telegram orqali oching";
+        }
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/users/me", {
+            method: "GET",
+            headers: {
+                "Authorization": `tma ${tg.initData}`
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.detail || "Profilni yuklab bo'lmadi."
+            );
+        }
+
+        if (elements.userCode) {
+            elements.userCode.textContent = result.user_code;
+        }
+
+        const inviteLink =
+            `https://t.me/Qorbobo2027_OfficialBot?start=${result.user_code}`;
+
+        if (elements.inviteLink) {
+            elements.inviteLink.textContent = inviteLink;
+        }
+
+        if (elements.userName && result.first_name) {
+            elements.userName.textContent = result.first_name;
+        }
+
+        if (elements.profileName && result.first_name) {
+            elements.profileName.textContent = result.first_name;
+        }
+
+        if (elements.username) {
+            elements.username.textContent = result.username
+                ? "@" + result.username
+                : "Username mavjud emas";
+        }
+
+    } catch (error) {
+        console.error("Profilni yuklash xatosi:", error);
+
+        if (elements.userCode) {
+            elements.userCode.textContent = "Yuklashda xatolik";
+        }
+    }
+}
+
+/* 9. Tilak formasini tekshirish */
 
 function validateWish() {
-    const recipientCode = elements.recipientCode.value.trim();
-    const message = elements.wishMessage.value.trim();
+    const recipientCode =
+        elements.recipientCode?.value.trim() || "";
 
-    if (!recipientCode) {
+    const message =
+        elements.wishMessage?.value.trim() || "";
+
+    if (!/^[A-Za-z0-9]{8}$/.test(recipientCode)) {
         showStatus(
             elements.wishStatus,
-            "Avval qabul qiluvchining maxsus kodini kiriting.",
+            "Maxsus kod 8 ta harf yoki raqamdan iborat bo'lishi kerak.",
             "error"
         );
         return false;
     }
 
-    if (!/^[a-zA-Z0-9_-]{3,20}$/.test(recipientCode)) {
+    if (!message) {
         showStatus(
             elements.wishStatus,
-            "Maxsus kod formati noto'g'ri.",
+            "Tilak matnini kiriting.",
             "error"
         );
         return false;
     }
 
-    if (message.length < 3) {
+    if (message.length > 2000) {
         showStatus(
             elements.wishStatus,
-            "Tilagingizni kamida 3 ta belgidan iborat qilib yozing.",
-            "error"
-        );
-        return false;
-    }
-
-    if (message.length > 1000) {
-        showStatus(
-            elements.wishStatus,
-            "Tilak 1000 belgidan oshmasligi kerak.",
+            "Tilak 2000 belgidan oshmasligi kerak.",
             "error"
         );
         return false;
@@ -180,54 +233,101 @@ function validateWish() {
     return true;
 }
 
-/* 9. Tilak yuborish tugmasi */
+/* 10. Tilakni serverga yuborish */
 
-elements.sendWishButton?.addEventListener("click", () => {
+async function sendWish() {
+    if (!tg?.initData) {
+        showStatus(
+            elements.wishStatus,
+            "Mini App'ni Telegram ichida oching.",
+            "error"
+        );
+        return;
+    }
+
     if (!validateWish()) return;
 
-    /*
-       DIQQAT:
-       Anonim tilaklar uchun backend API hali yaratilmagan.
-       Shu sababli hozircha xabar serverga yuborilmaydi.
-    */
+    const recipientCode = elements.recipientCode.value.trim().toUpperCase();
+    const message = elements.wishMessage.value.trim();
+    const button = elements.sendWishButton;
 
-    showStatus(
-        elements.wishStatus,
-        "Tilak formasi tayyor. Serverga yuborish funksiyasi keyingi bosqichda ulanadi."
-    );
-});
+    if (button) button.disabled = true;
 
-/* 10. Sovg'a yaratish tugmasi */
+    showStatus(elements.wishStatus, "Tilak yuborilmoqda...");
+
+    try {
+        const response = await fetch("/api/wishes/send", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `tma ${tg.initData}`
+            },
+            body: JSON.stringify({
+                recipient_code: recipientCode,
+                message: message
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.detail || "Tilakni yuborishda xatolik."
+            );
+        }
+
+        showStatus(
+            elements.wishStatus,
+            result.message || "Tilagingiz yuborildi!"
+        );
+
+        elements.wishMessage.value = "";
+        elements.recipientCode.value = "";
+
+        if (tg?.HapticFeedback) {
+            tg.HapticFeedback.notificationOccurred("success");
+        }
+
+    } catch (error) {
+        console.error("Tilak yuborish xatosi:", error);
+
+        showStatus(
+            elements.wishStatus,
+            error.message || "Server bilan bog'lanishda xatolik.",
+            "error"
+        );
+
+        if (tg?.HapticFeedback) {
+            tg.HapticFeedback.notificationOccurred("error");
+        }
+
+    } finally {
+        if (button) button.disabled = false;
+    }
+}
+
+/* 11. Tilak tugmasi — faqat bitta hodisa */
+
+elements.sendWishButton?.addEventListener("click", sendWish);
+
+/* 12. Sovg'a yaratish tugmasi */
 
 elements.createGiftButton?.addEventListener("click", () => {
     showStatus(
         elements.giftStatus,
-        "Sovg'a yaratish funksiyasi server bilan bog'lanish bosqichida."
+        "Sovg'a yaratish funksiyasi keyingi bosqichda ulanadi."
     );
 });
 
-/* 11. Taklif havolasini tayyorlash */
-
-function getInviteLink() {
-    const botUsername = "Qorbobo2027_OfficialBot";
-
-    /*
-       Noyob kodni server bergandan keyingina
-       haqiqiy taklif havolasini yaratamiz.
-    */
-
-    return `https://t.me/${botUsername}`;
-}
-
-/* 12. Taklif havolasini nusxalash */
+/* 13. Taklif havolasini nusxalash */
 
 elements.copyInviteButton?.addEventListener("click", async () => {
-    const link = elements.inviteLink.textContent.trim();
+    const link = elements.inviteLink?.textContent.trim() || "";
 
     if (
         !link ||
         link === "Havola hali yaratilmagan" ||
-        link === getInviteLink()
+        !link.includes("?start=")
     ) {
         showStatus(
             elements.inviteStatus,
@@ -248,7 +348,10 @@ elements.copyInviteButton?.addEventListener("click", async () => {
         if (tg?.HapticFeedback) {
             tg.HapticFeedback.notificationOccurred("success");
         }
+
     } catch (error) {
+        console.error("Havolani nusxalash xatosi:", error);
+
         showStatus(
             elements.inviteStatus,
             "Havolani nusxalab bo'lmadi.",
@@ -257,83 +360,18 @@ elements.copyInviteButton?.addEventListener("click", async () => {
     }
 });
 
-/* 13. Profil ma'lumotlarini boshlang'ich ko'rsatish */
-function initializeProfile() {
-    showUserInformation();
-
-    const user = getTelegramUser();
-
-    if (user?.id) {
-        /*
-           Telegram ID maxfiy ma'lumot hisoblanadi.
-           Uni ochiq profil kodi sifatida ko'rsatmaymiz.
-           Noyob kod server tomonidan yaratiladi.
-        */
-
-        elements.userCode.textContent = "Serverdan kutilmoqda";
-    }
-}
-
 /* 14. Ilovani ishga tushirish */
 
-function initializeApp() {
-    initializeProfile();
+async function initializeApp() {
+    await initializeProfile();
     showPage("home");
 
     console.log("QORBOBO 2027 Mini App ishga tushdi.");
 }
 
-document.addEventListener("DOMContentLoaded", initializeApp);
-
-async function sendWish() {
-    const tg = window.Telegram?.WebApp;
-    const recipientCode = document.getElementById("recipient-code")?.value.trim();
-    const message = document.getElementById("wish-message")?.value.trim();
-    const status = document.getElementById("wish-status");
-
-    if (!tg?.initData) {
-        status.textContent = "Mini App'ni Telegram ichida oching.";
-        return;
-    }
-
-    if (!recipientCode || !message) {
-        status.textContent = "Kod va tilak matnini kiriting.";
-        return;
-    }
-
-    const button = document.getElementById("send-wish-button");
-    button.disabled = true;
-    status.textContent = "Yuborilmoqda...";
-
-    try {
-        const response = await fetch("/api/wishes/send", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `tma ${tg.initData}`
-            },
-            body: JSON.stringify({
-                recipient_code: recipientCode,
-                message: message
-            })
-        });
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.detail || "Yuborishda xatolik.");
-        }
-
-        status.textContent = result.message;
-        document.getElementById("wish-message").value = "";
-    } catch (error) {
-        status.textContent = error.message;
-    } finally {
-        button.disabled = false;
-    }
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeApp);
+} else {
+    initializeApp();
 }
-
-document.getElementById("send-wish-button")
-    ?.addEventListener("click", sendWish);
-
-
+```
