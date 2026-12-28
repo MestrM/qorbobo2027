@@ -9,10 +9,7 @@ from app.database.connection import get_db
 from app.models.gift import Gift
 from app.schemas.gift import GiftCreate
 
-router = APIRouter(
-    prefix="/gifts",
-    tags=["Gifts"],
-)
+router = APIRouter(prefix="/gifts", tags=["Gifts"])
 
 TASHKENT = ZoneInfo("Asia/Tashkent")
 UNLOCK_TIME = datetime(2027, 1, 1, 0, 0, tzinfo=TASHKENT)
@@ -28,8 +25,8 @@ async def create_gift(
     db: AsyncSession = Depends(get_db),
 ):
     gift = Gift(
-        sender_id=gift_data.sender_id,
-        recipient_id=gift_data.recipient_id,
+        sender_name=gift_data.sender_name,
+        recipient_name=gift_data.recipient_name,
         title=gift_data.title,
         message=gift_data.message,
         box_color=gift_data.box_color,
@@ -43,6 +40,7 @@ async def create_gift(
 
     return {
         "id": gift.id,
+        "sender_name": gift.sender_name,
         "title": gift.title,
         "created_at": gift.created_at,
         "is_opened": gift.is_opened,
@@ -57,28 +55,22 @@ async def get_gift(
     result = await db.execute(
         select(Gift).where(Gift.id == gift_id)
     )
-
     gift = result.scalar_one_or_none()
 
     if gift is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Gift not found",
-        )
+        raise HTTPException(status_code=404, detail="Gift not found")
 
-    if not gifts_are_unlocked():
-        return {
-            "id": gift.id,
-            "title": gift.title,
-            "created_at": gift.created_at,
-            "is_opened": False,
-            "message": None,
-        }
+    unlocked = gifts_are_unlocked()
 
     return {
         "id": gift.id,
+        "sender_name": gift.sender_name,
+        "recipient_name": gift.recipient_name,
         "title": gift.title,
         "created_at": gift.created_at,
-        "is_opened": True,
-        "message": gift.message,
+        "is_opened": unlocked,
+        "message": gift.message if unlocked else None,
+        "box_color": gift.box_color,
+        "ribbon_color": gift.ribbon_color,
+        "sticker": gift.sticker,
     }
