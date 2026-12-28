@@ -28,7 +28,7 @@ logging.basicConfig(
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 WEB_DIR = BASE_DIR / "web"
-STATIC_DIR = WEB_DIR / "static"
+STATIC_DIR = WEB_DIR 
 
 
 @asynccontextmanager
