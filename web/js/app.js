@@ -1,3 +1,4 @@
+
 "use strict";
 
 /* =========================================
@@ -11,16 +12,13 @@ const BOT_URL = "https://t.me/Qorbobo2027_OfficialBot";
 
 const state = {
     currentPage: "home",
-
     bank: null,
     selectedQuestions: [],
     customQuestions: [],
     publicToken: null,
     publicQuestions: [],
     questionSets: [],
-
     selectedGiftDesign: "christmas",
-
     selectedLetterPaper: "fairytale",
     selectedLetterFont: "handwriting",
     letterFile: null,
@@ -29,51 +27,20 @@ const state = {
 };
 
 /* =========================================
-   TAYYOR SOVG‘A DIZAYNLARI
-   Har bir dizaynning bezagi o‘ziga biriktirilgan.
+   SOVG‘A DIZAYNLARI
 ========================================= */
 
 const GIFT_DESIGNS = {
-    christmas: {
-        name: "Qizil hashamat",
-        box: "red",
-        ribbon: "gold",
-        sticker: "🎄"
-    },
-    winter: {
-        name: "Qish ertagi",
-        box: "blue",
-        ribbon: "white",
-        sticker: "❄️"
-    },
-    forest: {
-        name: "Zumrad o‘rmon",
-        box: "green",
-        ribbon: "gold",
-        sticker: "🌲"
-    },
-    gold: {
-        name: "Oltin mo‘jiza",
-        box: "gold",
-        ribbon: "red",
-        sticker: "⭐"
-    },
-    magic: {
-        name: "Sehrli tun",
-        box: "purple",
-        ribbon: "gold",
-        sticker: "✨"
-    },
-    snow: {
-        name: "Qor malikasi",
-        box: "white",
-        ribbon: "blue",
-        sticker: "❄️"
-    }
+    christmas: { name: "Qizil hashamat", box: "red", ribbon: "gold", sticker: "🎄" },
+    winter: { name: "Qish ertagi", box: "blue", ribbon: "white", sticker: "❄️" },
+    forest: { name: "Zumrad o‘rmon", box: "green", ribbon: "gold", sticker: "🌲" },
+    gold: { name: "Oltin mo‘jiza", box: "gold", ribbon: "red", sticker: "⭐" },
+    magic: { name: "Sehrli tun", box: "purple", ribbon: "gold", sticker: "✨" },
+    snow: { name: "Qor malikasi", box: "white", ribbon: "blue", sticker: "❄️" }
 };
 
 /* =========================================
-   ERTaknamo MAKTUB QOG‘OZLARI
+   MAKTUB QOG‘OZLARI — O‘ZGARTIRILMADI
 ========================================= */
 
 const LETTER_PAPERS = [
@@ -122,7 +89,7 @@ const LETTER_PAPERS = [
 ];
 
 /* =========================================
-   MAKTUB YOZUV USLUBLARI
+   MAKTUB SHRIFTLARI — O‘ZGARTIRILMADI
 ========================================= */
 
 const LETTER_FONTS = [
@@ -920,8 +887,6 @@ async function createGift() {
                 recipient_name: recipient || null,
                 title,
                 message,
-
-                /* Tanlangan tayyor dizayn qiymatlari */
                 box_color: design.box,
                 ribbon_color: design.ribbon,
                 sticker: design.sticker
@@ -1174,23 +1139,13 @@ $("letter-media")?.addEventListener("change", event => {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-        showStatus(
-            "letter-status",
-            "Faqat rasm yoki GIF tanlang.",
-            true
-        );
-
+        showStatus("letter-status", "Faqat rasm yoki GIF tanlang.", true);
         event.target.value = "";
         return;
     }
 
     if (file.size > 8 * 1024 * 1024) {
-        showStatus(
-            "letter-status",
-            "Rasm/GIF hajmi 8 MB dan oshmasin.",
-            true
-        );
-
+        showStatus("letter-status", "Rasm/GIF hajmi 8 MB dan oshmasin.", true);
         event.target.value = "";
         return;
     }
@@ -1304,9 +1259,7 @@ async function createLetter() {
         const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
-            throw new Error(
-                data.detail || "Xatni saqlashda xatolik."
-            );
+            throw new Error(data.detail || "Xatni saqlashda xatolik.");
         }
 
         const link = data.share_url ||
@@ -1315,9 +1268,7 @@ async function createLetter() {
                 : "");
 
         if (!link) {
-            throw new Error(
-                "Xat yaratildi, lekin havola qaytmadi."
-            );
+            throw new Error("Xat yaratildi, lekin havola qaytmadi.");
         }
 
         if ($("letter-share-link")) {
@@ -1359,6 +1310,190 @@ $("share-letter-link")?.addEventListener("click", () => {
 });
 
 /* =========================================
+   YANGI: MAKTUB HAVOLASINI OCHISH
+========================================= */
+
+function createLetterElement(tag, className, text) {
+    const element = document.createElement(tag);
+
+    if (className) element.className = className;
+    if (text !== undefined && text !== null) {
+        element.textContent = text;
+    }
+
+    return element;
+}
+
+function showLetterViewer() {
+    showPage("letters");
+
+    $("letter-viewer")?.classList.remove("hidden");
+    $("letter-creator-area")?.classList.add("hidden");
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function closeLetterViewer() {
+    $("letter-viewer")?.classList.add("hidden");
+    $("letter-creator-area")?.classList.remove("hidden");
+
+    showPage("home");
+}
+
+$("letter-view-back")?.addEventListener("click", closeLetterViewer);
+
+async function openLetter(token) {
+    showLetterViewer();
+
+    const status = $("letter-view-status");
+    const content = $("letter-view-content");
+
+    if (!status || !content) return;
+
+    status.textContent = "✉️ Maktub yuklanmoqda...";
+    content.replaceChildren();
+
+    try {
+        const data = await apiRequest(
+            `/api/letters/${encodeURIComponent(token)}`
+        );
+
+        const letter = data.letter || data;
+
+        if (!letter || !letter.message) {
+            throw new Error("Maktub ma’lumotlari topilmadi.");
+        }
+
+        const paperClasses = {
+            winter: "paper-winter",
+            fairytale: "paper-fairytale",
+            snowqueen: "paper-snowqueen",
+            enchanted: "paper-enchanted",
+            starlight: "paper-starlight",
+            golden: "paper-golden"
+        };
+
+        const fontOptions = {
+            elegant: {
+                className: "font-elegant",
+                family: "Georgia, serif"
+            },
+            classic: {
+                className: "font-classic",
+                family: "Arial, sans-serif"
+            },
+            handwriting: {
+                className: "font-handwriting",
+                family: "cursive"
+            },
+            modern: {
+                className: "font-modern",
+                family: "Trebuchet MS, sans-serif"
+            },
+            book: {
+                className: "font-book",
+                family: "Palatino Linotype, serif"
+            },
+            soft: {
+                className: "font-soft",
+                family: "Verdana, sans-serif"
+            }
+        };
+
+        const paperClass =
+            paperClasses[letter.paper] || "paper-fairytale";
+
+        const font =
+            fontOptions[letter.font] || fontOptions.handwriting;
+
+        const paper = createLetterElement(
+            "div",
+            `letter-paper ${paperClass} ${font.className}`
+        );
+
+        paper.style.fontFamily = font.family;
+
+        const decoration = createLetterElement(
+            "div",
+            "letter-paper-decoration",
+            "✦ ❄ ✦"
+        );
+
+        const title = createLetterElement(
+            "h3",
+            "",
+            letter.title || "Sehrli maktub"
+        );
+
+        const recipient = createLetterElement(
+            "p",
+            "letter-recipient",
+            letter.recipient_name
+                ? `Kimga: ${letter.recipient_name}`
+                : ""
+        );
+
+        const imageContainer = createLetterElement(
+            "div",
+            "letter-view-image"
+        );
+
+        if (letter.media_url) {
+            const image = document.createElement("img");
+
+            image.src = letter.media_url;
+            image.alt = "Maktubga biriktirilgan rasm";
+            image.loading = "lazy";
+            image.style.maxWidth = "100%";
+            image.style.height = "auto";
+            image.style.borderRadius = "12px";
+
+            imageContainer.appendChild(image);
+        }
+
+        const message = createLetterElement(
+            "p",
+            "letter-message",
+            letter.message
+        );
+
+        message.style.whiteSpace = "pre-wrap";
+        message.style.overflowWrap = "anywhere";
+
+        const sender = createLetterElement(
+            "p",
+            "letter-sender",
+            letter.sender_name
+                ? `Mehr bilan, ${letter.sender_name} ❤️`
+                : ""
+        );
+
+        const footer = createLetterElement(
+            "div",
+            "letter-paper-footer",
+            "✧ ❄ ✧"
+        );
+
+        paper.append(
+            decoration,
+            title,
+            recipient,
+            imageContainer,
+            message,
+            sender,
+            footer
+        );
+
+        content.replaceChildren(paper);
+        status.textContent = "";
+
+    } catch (error) {
+        status.textContent =
+            error.message || "Maktubni ochishda xatolik yuz berdi.";
+    }
+}
+
+/* =========================================
    TAKLIF HAVOLASI
 ========================================= */
 
@@ -1379,10 +1514,7 @@ $("copy-invite-button")?.addEventListener("click", async () => {
 
 $("share-invite-button")?.addEventListener("click", () => {
     try {
-        shareTelegram(
-            BOT_URL,
-            "QORBOBO 2027 ga qo‘shil! 🎄"
-        );
+        shareTelegram(BOT_URL, "QORBOBO 2027 ga qo‘shil! 🎄");
     } catch (error) {
         showStatus("invite-status", error.message, true);
     }
@@ -1421,6 +1553,12 @@ function setupSnow() {
 
 if (tg?.BackButton) {
     tg.BackButton.onClick(() => {
+        if (!$("letter-viewer")?.classList.contains("hidden")) {
+            closeLetterViewer();
+            tg.BackButton.hide();
+            return;
+        }
+
         $("gift-view")?.classList.add("hidden");
         showPage("home");
         tg.BackButton.hide();
@@ -1458,11 +1596,7 @@ async function initializeApp() {
     } else if (giftId && /^\d+$/.test(giftId)) {
         await openGift(giftId);
     } else if (letterToken) {
-        showPage("letters");
-        showStatus(
-            "letter-status",
-            "Maktub havolasi aniqlandi. Maktubni ko‘rish sahifasi alohida ulanishni talab qiladi."
-        );
+        await openLetter(letterToken);
     } else {
         showPage("home");
     }
