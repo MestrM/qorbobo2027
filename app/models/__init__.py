@@ -17,6 +17,8 @@ from app.models.notification import Notification
 from app.models.question_category import QuestionCategory
 from app.models.sack import SackGift
 
+from app.models.letter import Letter
+
 
 async def init_db():
     # 1. Jadvallarni yaratish
@@ -116,4 +118,7 @@ async def init_db():
         await conn.execute(text("""
             ALTER TABLE users
             ALTER COLUMN user_code SET NOT NULL
-        """))
+        """)) 
+        
+
+
