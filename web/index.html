@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -5,12 +6,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#081629">
     <title>QORBOBO 2027</title>
+
     <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/gift-designs.css">
+    <link rel="stylesheet" href="/static/css/festive.css">
+
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="/static/js/app.js" defer></script>
 </head>
 <body>
 <main id="app">
+
     <header class="app-header">
         <div class="moon">🌙</div>
         <p class="eyebrow">YANGI YIL MO‘JIZASI</p>
@@ -84,7 +90,7 @@
         </div>
     </section>
 
-    <!-- DO‘ST JAVOB BERADIGAN OYNA -->
+    <!-- JAVOBLAR FORMASI -->
     <section id="answer-form-page" class="page">
         <div class="content-card">
             <h2>💌 Savollarga javob bering</h2>
@@ -108,75 +114,178 @@
         <p id="answers-status" role="status"></p>
     </section>
 
-    <!-- SOVG‘ALAR -->
-    <section id="gifts" class="page">
-        <h2>🎁 Sehrli sovg‘a</h2>
-        <p>Yaqiningiz uchun maxsus sovg‘a tayyorlang.</p>
+    <!-- 3D SOVG‘A BO‘LIMI -->
+    <section id="gifts" class="page gift-page">
 
-        <div class="content-card">
-            <label for="gift-sender">Sizning ismingiz</label>
-            <input id="gift-sender" maxlength="100" placeholder="Ismingiz">
+        <div class="gift-heading">
+            <p class="eyebrow">YANGI YIL MO‘JIZASI</p>
+            <h2>🎁 Sehrli sovg‘a</h2>
+            <p>Yaqiningiz uchun o‘zgacha sovg‘a yarating.</p>
+        </div>
 
-            <label for="gift-recipient">Kimga?</label>
-            <input id="gift-recipient" maxlength="100" placeholder="Qabul qiluvchining ismi">
+        <div class="content-card gift-creator">
 
-            <label for="gift-title">Sovg‘a nomi</label>
-            <input id="gift-title" maxlength="100" placeholder="Yangi yil mo‘jizasi">
+            <!-- 3D PREVIEW -->
+            <div class="gift-stage">
+                <div class="gift-stage-glow"></div>
+                <div class="gift-stage-snow">❄</div>
 
-            <label for="gift-message">Sovg‘a ichidagi xabar</label>
-            <textarea id="gift-message" maxlength="5000"
-                placeholder="Samimiy tilagingizni yozing..."></textarea>
-
-            <label for="box-color">Quti rangi</label>
-            <select id="box-color">
-                <option value="red">❤️ Qizil</option>
-                <option value="blue">💙 Ko‘k</option>
-                <option value="green">💚 Yashil</option>
-                <option value="gold">💛 Oltin</option>
-                <option value="purple">💜 Binafsha</option>
-                <option value="white">🤍 Oq</option>
-            </select>
-
-            <label for="ribbon-color">Lenta rangi</label>
-            <select id="ribbon-color">
-                <option value="gold">Oltin</option>
-                <option value="red">Qizil</option>
-                <option value="blue">Ko‘k</option>
-                <option value="green">Yashil</option>
-                <option value="purple">Binafsha</option>
-                <option value="white">Oq</option>
-            </select>
-
-            <label for="gift-sticker">Stiker</label>
-            <select id="gift-sticker">
-                <option value="🎅">🎅 Qorbobo</option>
-                <option value="🎄">🎄 Archa</option>
-                <option value="⭐">⭐ Yulduz</option>
-                <option value="❤️">❤️ Yurak</option>
-                <option value="❄️">❄️ Qor parchasi</option>
-                <option value="🎁">🎁 Sovg‘a</option>
-            </select>
-
-            <div class="gift-preview">
-                <h3>Jonli ko‘rinish</h3>
-                <div id="preview-box" class="preview-box">
-                    <span id="preview-sticker">🎅</span>
-                    <span class="preview-ribbon"></span>
+                <div class="gift-3d-scene">
+                    <div id="preview-box" class="preview-box gift-box-3d box-red">
+                        <div class="gift-box-lid"></div>
+                        <div class="gift-box-body"></div>
+                        <div class="gift-box-ribbon ribbon-gold"></div>
+                        <div class="gift-box-bow"></div>
+                        <span id="preview-sticker">🎅</span>
+                    </div>
                 </div>
+
                 <h3 id="preview-title">Yangi yil mo‘jizasi</h3>
+                <p class="gift-preview-caption">Sizning sehrli sovg‘angiz</p>
             </div>
 
-            <button id="create-gift-button">🎁 Sovg‘ani yaratish</button>
-            <p id="gift-status" role="status"></p>
+            <!-- QUTI DIZAYNI -->
+            <div class="gift-step">
+                <span class="gift-step-number">01</span>
+                <h3>🎨 Quti dizaynini tanlang</h3>
+                <p class="small-muted">O‘zingizga yoqqan sovg‘a ko‘rinishini tanlang.</p>
+
+                <div class="gift-design-options" id="gift-design-options">
+                    <button type="button" class="gift-design-option active" data-box-color="red">
+                        <span class="design-mini-box design-red">🎁</span>
+                        <span>Qizil</span>
+                    </button>
+                    <button type="button" class="gift-design-option" data-box-color="blue">
+                        <span class="design-mini-box design-blue">🎁</span>
+                        <span>Moviy</span>
+                    </button>
+                    <button type="button" class="gift-design-option" data-box-color="green">
+                        <span class="design-mini-box design-green">🎁</span>
+                        <span>Zumrad</span>
+                    </button>
+                    <button type="button" class="gift-design-option" data-box-color="gold">
+                        <span class="design-mini-box design-gold">🎁</span>
+                        <span>Oltin</span>
+                    </button>
+                    <button type="button" class="gift-design-option" data-box-color="purple">
+                        <span class="design-mini-box design-purple">🎁</span>
+                        <span>Binafsha</span>
+                    </button>
+                    <button type="button" class="gift-design-option" data-box-color="white">
+                        <span class="design-mini-box design-white">🎁</span>
+                        <span>Marvarid</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- LENTA -->
+            <div class="gift-step">
+                <span class="gift-step-number">02</span>
+                <h3>🎀 Lenta rangini tanlang</h3>
+
+                <div class="gift-ribbon-options">
+                    <button type="button" class="ribbon-option active" data-ribbon-color="gold">
+                        <span class="ribbon-dot ribbon-gold-dot"></span> Oltin
+                    </button>
+                    <button type="button" class="ribbon-option" data-ribbon-color="red">
+                        <span class="ribbon-dot ribbon-red-dot"></span> Qizil
+                    </button>
+                    <button type="button" class="ribbon-option" data-ribbon-color="blue">
+                        <span class="ribbon-dot ribbon-blue-dot"></span> Ko‘k
+                    </button>
+                    <button type="button" class="ribbon-option" data-ribbon-color="green">
+                        <span class="ribbon-dot ribbon-green-dot"></span> Yashil
+                    </button>
+                    <button type="button" class="ribbon-option" data-ribbon-color="purple">
+                        <span class="ribbon-dot ribbon-purple-dot"></span> Binafsha
+                    </button>
+                    <button type="button" class="ribbon-option" data-ribbon-color="white">
+                        <span class="ribbon-dot ribbon-white-dot"></span> Oq
+                    </button>
+                </div>
+            </div>
+
+            <!-- STIKER -->
+            <div class="gift-step">
+                <span class="gift-step-number">03</span>
+                <h3>✨ Bezak tanlang</h3>
+
+                <div class="gift-sticker-options">
+                    <button type="button" class="sticker-option active" data-sticker="🎅">🎅</button>
+                    <button type="button" class="sticker-option" data-sticker="🎄">🎄</button>
+                    <button type="button" class="sticker-option" data-sticker="⭐">⭐</button>
+                    <button type="button" class="sticker-option" data-sticker="❤️">❤️</button>
+                    <button type="button" class="sticker-option" data-sticker="❄️">❄️</button>
+                    <button type="button" class="sticker-option" data-sticker="🎁">🎁</button>
+                </div>
+            </div>
+
+            <!-- SOVG‘A MA'LUMOTLARI -->
+            <div class="gift-step">
+                <span class="gift-step-number">04</span>
+                <h3>💌 Sovg‘a ma’lumotlari</h3>
+
+                <label for="gift-sender">Sizning ismingiz</label>
+                <input id="gift-sender" maxlength="100" placeholder="Ismingiz">
+
+                <label for="gift-recipient">Kimga?</label>
+                <input id="gift-recipient" maxlength="100" placeholder="Qabul qiluvchining ismi">
+
+                <label for="gift-title">Sovg‘a nomi</label>
+                <input id="gift-title" maxlength="100" placeholder="Yangi yil mo‘jizasi">
+
+                <label for="gift-message">Sovg‘a ichidagi xabar</label>
+                <textarea id="gift-message" maxlength="5000"
+                    placeholder="Samimiy tilagingizni yozing..."></textarea>
+            </div>
+
+            <!-- ESKI APP.JS BILAN MOSLIK -->
+            <div class="gift-legacy-controls hidden" aria-hidden="true">
+                <select id="box-color">
+                    <option value="red" selected>Qizil</option>
+                    <option value="blue">Ko‘k</option>
+                    <option value="green">Yashil</option>
+                    <option value="gold">Oltin</option>
+                    <option value="purple">Binafsha</option>
+                    <option value="white">Oq</option>
+                </select>
+
+                <select id="ribbon-color">
+                    <option value="gold" selected>Oltin</option>
+                    <option value="red">Qizil</option>
+                    <option value="blue">Ko‘k</option>
+                    <option value="green">Yashil</option>
+                    <option value="purple">Binafsha</option>
+                    <option value="white">Oq</option>
+                </select>
+
+                <select id="gift-sticker">
+                    <option value="🎅" selected>Qorbobo</option>
+                    <option value="🎄">Archa</option>
+                    <option value="⭐">Yulduz</option>
+                    <option value="❤️">Yurak</option>
+                    <option value="❄️">Qor parchasi</option>
+                    <option value="🎁">Sovg‘a</option>
+                </select>
+            </div>
+
+            <div class="gift-create-area">
+                <button id="create-gift-button">🎁 Sehrli sovg‘ani yaratish</button>
+                <p id="gift-status" role="status"></p>
+            </div>
 
             <div id="gift-share-area" class="hidden">
+                <h3>🎉 Sovg‘angiz tayyor!</h3>
                 <label for="gift-share-link">Sovg‘a havolasi</label>
                 <input id="gift-share-link" readonly>
                 <button id="copy-gift-link">Havolani nusxalash</button>
                 <button id="share-gift-link">Telegram orqali yuborish</button>
             </div>
         </div>
-        <p class="small-muted">Sovg‘alar 2027-yil 1-yanvar soat 00:00 da ochiladi.</p>
+
+        <p class="small-muted gift-unlock-note">
+            🔒 Sovg‘alar 2027-yil 1-yanvar soat 00:00 da ochiladi.
+        </p>
     </section>
 
     <!-- TAKLIF -->
@@ -209,6 +318,7 @@
         <button class="nav-item" data-page="gifts">🎁<span>Sovg‘alar</span></button>
         <button class="nav-item" data-page="profile">👤<span>Profil</span></button>
     </nav>
+
 </main>
 </body>
 </html>
