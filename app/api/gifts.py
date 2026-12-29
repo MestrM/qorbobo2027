@@ -1,3 +1,4 @@
+
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -9,10 +10,13 @@ from app.database.connection import get_db
 from app.models.gift import Gift
 from app.schemas.gift import GiftCreate
 
+
 router = APIRouter(prefix="/gifts", tags=["Gifts"])
 
 TASHKENT = ZoneInfo("Asia/Tashkent")
 UNLOCK_TIME = datetime(2027, 1, 1, 0, 0, tzinfo=TASHKENT)
+
+BOT_USERNAME = "Qorbobo2027_OfficialBot"
 
 
 def gifts_are_unlocked():
@@ -41,10 +45,15 @@ async def create_gift(
     await db.commit()
     await db.refresh(gift)
 
+    bot_link = (
+        f"https://t.me/{BOT_USERNAME}"
+        f"?start=gift_{gift.id}"
+    )
+
     return {
         "success": True,
         "id": gift.id,
-        "share_url": f"/gift/{gift.id}",
+        "share_url": bot_link,
         "sender_name": gift.sender_name,
         "title": gift.title,
         "created_at": gift.created_at,
