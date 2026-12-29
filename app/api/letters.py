@@ -48,13 +48,14 @@ ALLOWED_TYPES = {
     "image/gif": ".gif",
 }
 
+# Frontenddagi LETTER_PAPERS bilan mos.
 ALLOWED_PAPERS = {
     "winter",
-    "vintage",
-    "flowers",
-    "gold",
-    "christmas",
-    "night",
+    "fairytale",
+    "snowqueen",
+    "enchanted",
+    "starlight",
+    "golden",
 }
 
 ALLOWED_FONTS = {
@@ -68,8 +69,6 @@ ALLOWED_FONTS = {
 
 
 def validate_file_signature(content: bytes, content_type: str) -> bool:
-    """Faylning haqiqiy formatini tekshirish."""
-
     if content_type == "image/jpeg":
         return content.startswith(b"\xff\xd8\xff")
 
@@ -163,11 +162,31 @@ def validate_telegram_data(init_data: str) -> dict:
 
 
 async def get_current_user(
-    tma: str = Header(default="", alias="tma"),
+    authorization: str = Header(
+        default="",
+        alias="Authorization",
+    ),
+    tma_header: str = Header(
+        default="",
+        alias="tma",
+    ),
     db: AsyncSession = Depends(get_db),
 ) -> User:
 
-    telegram_user = validate_telegram_data(tma)
+    # Frontend yuboradigan Authorization: tma ... formatini qabul qilish.
+    # Eski tma sarlavhasi ham moslik uchun saqlanadi.
+    init_data = ""
+
+    if authorization:
+        scheme, separator, credentials = authorization.partition(" ")
+
+        if separator and scheme.lower() == "tma":
+            init_data = credentials.strip()
+
+    if not init_data and tma_header:
+        init_data = tma_header.strip()
+
+    telegram_user = validate_telegram_data(init_data)
 
     result = await db.execute(
         select(User).where(
@@ -192,9 +211,13 @@ async def get_current_user(
         try:
             await db.commit()
             await db.refresh(user)
+
         except Exception:
             await db.rollback()
-            logger.exception("Foydalanuvchini saqlashda xatolik.")
+
+            logger.exception(
+                "Foydalanuvchini saqlashda xatolik."
+            )
 
             raise HTTPException(
                 status_code=500,
@@ -207,7 +230,7 @@ async def get_current_user(
 @router.post("/")
 async def create_letter(
     sender_name: str = Form(...),
-    recipient_name: str = Form(...),
+    recipient_name: str = Form(""),
     title: str = Form(...),
     message: str = Form(...),
     paper: str = Form("winter"),
@@ -222,10 +245,10 @@ async def create_letter(
     title = title.strip()
     message = message.strip()
 
-    if not recipient_name or not title or not message:
+    if not sender_name or not title or not message:
         raise HTTPException(
             status_code=400,
-            detail="Xatning kerakli maydonlarini to‘ldiring.",
+            detail="Ism, sarlavha va maktub matnini kiriting.",
         )
 
     if len(sender_name) > 100:
@@ -237,7 +260,7 @@ async def create_letter(
     if len(recipient_name) > 100 or len(title) > 200:
         raise HTTPException(
             status_code=400,
-            detail="Ism yoki sarlavha juda uzun.",
+            detail="Qabul qiluvchi ismi yoki sarlavha juda uzun.",
         )
 
     if len(message) > 10000:
@@ -247,10 +270,10 @@ async def create_letter(
         )
 
     if paper not in ALLOWED_PAPERS:
-        paper = "winter"
+        paper = "fairytale"
 
     if font not in ALLOWED_FONTS:
-        font = "elegant"
+        font = "handwriting"
 
     media_url = None
     saved_file = None
@@ -306,11 +329,7 @@ async def create_letter(
 
     letter = Letter(
         sender_id=current_user.id,
-        sender_name=(
-            sender_name
-            or current_user.first_name
-            or "Anonim"
-        ),
+        sender_name=sender_name or current_user.first_name or "Anonim",
         recipient_name=recipient_name,
         title=title,
         message=message,
