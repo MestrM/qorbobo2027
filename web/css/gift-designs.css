@@ -1,101 +1,363 @@
-.gift-design-section {
-    margin: 22px 0;
-}
 
-.gift-design-section h3 {
-    margin-bottom: 7px;
-    color: #f7d98b;
-    font-size: 18px;
-}
+/* =====================================
+   QORBOBO 2027 — GIFT & LETTER DESIGNS
+===================================== */
 
-.gift-design-subtitle {
-    margin: 0 0 15px;
-    color: #c5c5d2;
-    font-size: 13px;
-}
-
-.gift-design-grid {
+#gift-design-options,
+#letter-paper-designs,
+#letter-font-designs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+    margin: 16px 0;
 }
 
-.gift-design-option {
-    min-width: 0;
-    padding: 10px;
-    border: 2px solid rgba(255, 255, 255, 0.1);
-    border-radius: 15px;
-    background: rgba(255, 255, 255, 0.045);
-    color: #fff;
-    text-align: left;
-    cursor: pointer;
-    transition: border-color 0.2s, transform 0.2s, background 0.2s;
-}
-
-.gift-design-option:active {
-    transform: scale(0.97);
-}
-
-.gift-design-option.selected {
-    border-color: #f4cc70;
-    background: rgba(244, 204, 112, 0.12);
-}
-
-.gift-design-preview {
+.gift-design-card,
+.letter-paper-card,
+.letter-font-card {
     position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 88px;
-    margin-bottom: 10px;
+    min-width: 0;
+    padding: 14px 10px;
+    border: 2px solid rgba(255,255,255,.12);
+    border-radius: 18px;
+    background: rgba(255,255,255,.07);
+    color: inherit;
+    text-align: center;
+    cursor: pointer;
+    transition: transform .2s ease, border-color .2s ease,
+                background .2s ease, box-shadow .2s ease;
     overflow: hidden;
-    border-radius: 10px;
 }
 
-.gift-design-emoji {
-    z-index: 2;
-    font-size: 35px;
-    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.25));
+.gift-design-card:hover,
+.letter-paper-card:hover,
+.letter-font-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255,215,120,.65);
 }
 
-.gift-design-ribbon {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 13px;
-    transform: translateX(-50%);
-    background: rgba(255, 255, 255, 0.75);
-    opacity: 0.8;
+.gift-design-card.selected,
+.letter-paper-card.selected,
+.letter-font-card.selected {
+    border-color: #f5d76e;
+    background: rgba(245,215,110,.13);
+    box-shadow: 0 0 0 2px rgba(245,215,110,.12),
+                0 8px 25px rgba(0,0,0,.16);
 }
 
-.gift-design-name,
-.gift-design-description {
+.gift-design-card .design-emoji,
+.letter-paper-card .design-emoji {
     display: block;
+    font-size: 34px;
+    margin-bottom: 8px;
 }
 
-.gift-design-name {
-    margin-bottom: 4px;
+.gift-design-card strong,
+.letter-paper-card strong,
+.letter-font-card strong {
+    display: block;
     font-size: 14px;
-    font-weight: 700;
+    margin-bottom: 5px;
 }
 
-.gift-design-description {
-    color: #bdbdca;
+.gift-design-card small,
+.letter-paper-card small,
+.letter-font-card small {
+    display: block;
     font-size: 11px;
+    opacity: .75;
+    line-height: 1.4;
 }
 
-.gift-design-hidden {
-    display: none !important;
+.gift-design-card::after,
+.letter-paper-card::after {
+    content: "✓";
+    position: absolute;
+    top: 7px;
+    right: 9px;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #f5d76e;
+    color: #33220b;
+    font-size: 13px;
+    font-weight: 900;
+    opacity: 0;
+    transform: scale(.6);
+    transition: .2s ease;
 }
 
-@media (max-width: 360px) {
-    .gift-design-grid {
+.gift-design-card.selected::after,
+.letter-paper-card.selected::after {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* Gift preview */
+
+#gift-preview,
+.gift-preview {
+    position: relative;
+    min-height: 190px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #991b1b, #ef4444);
+    box-shadow: 0 12px 30px rgba(0,0,0,.2);
+}
+
+.gift-box-preview {
+    position: relative;
+    width: 125px;
+    height: 100px;
+    border-radius: 8px;
+    background: #dc2626;
+    box-shadow: 0 12px 20px rgba(0,0,0,.2);
+}
+
+.gift-box-preview::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 22px;
+    height: 100%;
+    transform: translateX(-50%);
+    background: rgba(255,255,255,.8);
+}
+
+.gift-box-preview::after {
+    content: "";
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    width: 145px;
+    height: 22px;
+    transform: translateX(-50%);
+    border-radius: 8px;
+    background: inherit;
+    filter: brightness(1.15);
+}
+
+/* Letter preview */
+
+#letter-live-preview {
+    margin: 18px 0;
+    perspective: 1000px;
+}
+
+#letter-preview-paper {
+    position: relative;
+    min-height: 280px;
+    padding: 28px 22px;
+    border-radius: 5px 18px 18px 5px;
+    overflow: hidden;
+    color: #34291f;
+    box-shadow: 0 12px 35px rgba(0,0,0,.2);
+    transition: background .3s ease, color .3s ease;
+}
+
+#letter-preview-title {
+    margin: 0 0 16px;
+    font-size: 23px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+#letter-preview-message {
+    min-height: 100px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.8;
+    font-size: 15px;
+}
+
+#letter-preview-image {
+    display: block;
+    max-width: 100%;
+    max-height: 220px;
+    margin: 15px auto;
+    border-radius: 12px;
+    object-fit: contain;
+}
+
+#letter-preview-sender {
+    margin-top: 20px;
+    text-align: right;
+    font-style: italic;
+}
+
+/* Six paper templates */
+
+.paper-winter {
+    background:
+        radial-gradient(circle at 10% 10%, #bfdbfe 0 2px, transparent 3px),
+        radial-gradient(circle at 90% 80%, #dbeafe 0 3px, transparent 4px),
+        linear-gradient(145deg, #eff6ff, #dbeafe) !important;
+    color: #1e3a5f !important;
+}
+
+.paper-vintage {
+    background:
+        radial-gradient(ellipse at center, transparent 50%, rgba(130,85,35,.12)),
+        #f3e3c3 !important;
+    color: #5c3b22 !important;
+}
+
+.paper-flowers {
+    background:
+        radial-gradient(circle at 12% 12%, #f9a8d4 0 5px, transparent 6px),
+        radial-gradient(circle at 88% 85%, #fbcfe8 0 7px, transparent 8px),
+        linear-gradient(145deg, #fff1f2, #fce7f3) !important;
+    color: #831843 !important;
+}
+
+.paper-gold {
+    background:
+        radial-gradient(circle at 90% 10%, rgba(255,255,255,.5), transparent 35%),
+        linear-gradient(145deg, #fff7d6, #f5df9b) !important;
+    color: #654b13 !important;
+}
+
+.paper-christmas {
+    background:
+        radial-gradient(circle at 10% 10%, #fca5a5 0 3px, transparent 4px),
+        radial-gradient(circle at 90% 90%, #86efac 0 4px, transparent 5px),
+        linear-gradient(145deg, #fff1f2, #fee2e2) !important;
+    color: #7f1d1d !important;
+}
+
+.paper-night {
+    background:
+        radial-gradient(circle at 80% 15%, #fde68a 0 2px, transparent 3px),
+        radial-gradient(circle at 15% 70%, #c4b5fd 0 2px, transparent 3px),
+        linear-gradient(145deg, #1e1b4b, #312e81) !important;
+    color: #fef3c7 !important;
+}
+
+/* Letter font styles */
+
+.font-elegant {
+    font-family: Georgia, serif !important;
+}
+
+.font-classic {
+    font-family: Arial, sans-serif !important;
+}
+
+.font-handwriting {
+    font-family: cursive !important;
+}
+
+.font-modern {
+    font-family: "Trebuchet MS", sans-serif !important;
+}
+
+.font-book {
+    font-family: "Palatino Linotype", Palatino, serif !important;
+}
+
+.font-soft {
+    font-family: Verdana, sans-serif !important;
+}
+
+/* Media upload */
+
+#letter-media {
+    width: 100%;
+    padding: 12px;
+    border: 1px dashed rgba(255,255,255,.35);
+    border-radius: 14px;
+    background: rgba(255,255,255,.05);
+}
+
+#letter-media-preview {
+    margin-top: 12px;
+    text-align: center;
+}
+
+#letter-media-preview img {
+    max-width: 100%;
+    max-height: 220px;
+    border-radius: 14px;
+    object-fit: contain;
+}
+
+#remove-letter-media {
+    margin-top: 8px;
+}
+
+/* Share link */
+
+#letter-share-area {
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 16px;
+    background: rgba(255,255,255,.08);
+    overflow-wrap: anywhere;
+}
+
+#letter-share-link {
+    display: block;
+    margin: 10px 0;
+    color: #f5d76e;
+    word-break: break-all;
+}
+
+/* Snow animation */
+
+.snow-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.snowflake {
+    position: absolute;
+    top: -20px;
+    color: white;
+    opacity: .75;
+    user-select: none;
+    animation: qorYogishi linear infinite;
+}
+
+@keyframes qorYogishi {
+    0% {
+        transform: translate3d(0, -20px, 0) rotate(0deg);
+    }
+    100% {
+        transform: translate3d(35px, 110vh, 0) rotate(360deg);
+    }
+}
+
+@media (max-width: 380px) {
+    #gift-design-options,
+    #letter-paper-designs,
+    #letter-font-designs {
         gap: 8px;
     }
 
-    .gift-design-option {
-        padding: 8px;
+    .gift-design-card,
+    .letter-paper-card,
+    .letter-font-card {
+        padding: 11px 7px;
+    }
+
+    #letter-preview-paper {
+        padding: 22px 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
     }
 }
