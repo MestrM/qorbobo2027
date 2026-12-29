@@ -1,11 +1,15 @@
 
+"use strict";
+
 document.addEventListener("DOMContentLoaded", () => {
     const boxColor = document.getElementById("box-color");
     const ribbonColor = document.getElementById("ribbon-color");
     const sticker = document.getElementById("gift-sticker");
 
-    if (!boxColor || !ribbonColor || !sticker) {
-        console.warn("Sovg‘a dizayni uchun kerakli maydonlar topilmadi.");
+    const intro = document.querySelector(".gift-intro");
+
+    if (!boxColor || !ribbonColor || !sticker || !intro) {
+        console.warn("Sovg‘a dizayni elementlari topilmadi.");
         return;
     }
 
@@ -16,7 +20,9 @@ document.addEventListener("DOMContentLoaded", () => {
             emoji: "🎄",
             box: "red",
             ribbon: "green",
-            background: "linear-gradient(135deg, #b91c1c, #ef4444)",
+            sticker: "🎄",
+            background: "linear-gradient(135deg, #991b1b, #ef4444)",
+            ribbonColor: "#4ade80",
             description: "Bayramona va quvnoq"
         },
         {
@@ -25,7 +31,9 @@ document.addEventListener("DOMContentLoaded", () => {
             emoji: "✨",
             box: "gold",
             ribbon: "red",
-            background: "linear-gradient(135deg, #b8860b, #f5d76e)",
+            sticker: "⭐",
+            background: "linear-gradient(135deg, #92630c, #f5d76e)",
+            ribbonColor: "#ef4444",
             description: "Nafis va hashamatli"
         },
         {
@@ -34,7 +42,9 @@ document.addEventListener("DOMContentLoaded", () => {
             emoji: "❄️",
             box: "blue",
             ribbon: "white",
-            background: "linear-gradient(135deg, #2563eb, #93c5fd)",
+            sticker: "❄️",
+            background: "linear-gradient(135deg, #1e40af, #60a5fa)",
+            ribbonColor: "#ffffff",
             description: "Sokin qish kayfiyati"
         },
         {
@@ -43,7 +53,9 @@ document.addEventListener("DOMContentLoaded", () => {
             emoji: "💜",
             box: "purple",
             ribbon: "gold",
-            background: "linear-gradient(135deg, #6d28d9, #c084fc)",
+            sticker: "⭐",
+            background: "linear-gradient(135deg, #581c87, #c084fc)",
+            ribbonColor: "#f5d76e",
             description: "Sehrli va o‘zgacha"
         },
         {
@@ -52,7 +64,9 @@ document.addEventListener("DOMContentLoaded", () => {
             emoji: "❤️",
             box: "red",
             ribbon: "gold",
+            sticker: "❤️",
             background: "linear-gradient(135deg, #991b1b, #fb7185)",
+            ribbonColor: "#f5d76e",
             description: "Samimiy tilaklar uchun"
         },
         {
@@ -61,18 +75,22 @@ document.addEventListener("DOMContentLoaded", () => {
             emoji: "🌲",
             box: "green",
             ribbon: "gold",
+            sticker: "🎄",
             background: "linear-gradient(135deg, #166534, #4ade80)",
+            ribbonColor: "#f5d76e",
             description: "Tabiat ranglarida"
         }
     ];
 
     const section = document.createElement("section");
     section.className = "gift-design-section";
+
     section.innerHTML = `
-        <h3>🎁 Sovg‘a qutisi dizaynini tanlang</h3>
+        <h3>🎁 Sovg‘a dizaynini tanlang</h3>
         <p class="gift-design-subtitle">
-            Sizga yoqqan tayyor bezakni tanlang.
+            O‘zingizga yoqqan tayyor bezakni tanlang.
         </p>
+
         <div class="gift-design-grid">
             ${designs.map((design, index) => `
                 <button
@@ -81,11 +99,17 @@ document.addEventListener("DOMContentLoaded", () => {
                     data-design="${design.id}"
                     aria-pressed="${index === 0 ? "true" : "false"}"
                 >
-                    <span class="gift-design-preview"
-                        style="background:${design.background}">
+                    <span
+                        class="gift-design-preview"
+                        style="background:${design.background}"
+                    >
                         <span class="gift-design-emoji">${design.emoji}</span>
-                        <span class="gift-design-ribbon"></span>
+                        <span
+                            class="gift-design-ribbon"
+                            style="background:${design.ribbonColor}"
+                        ></span>
                     </span>
+
                     <span class="gift-design-name">${design.name}</span>
                     <span class="gift-design-description">${design.description}</span>
                 </button>
@@ -93,70 +117,59 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
     `;
 
-    const firstField = boxColor.closest("label") || boxColor.parentElement;
-    firstField.parentElement.insertBefore(section, firstField);
+    intro.insertAdjacentElement("afterend", section);
 
-    [boxColor, ribbonColor, sticker].forEach((field) => {
-        const label = field.closest("label");
-        if (label) {
-            label.classList.add("gift-design-hidden");
-        } else {
-            field.classList.add("gift-design-hidden");
-        }
-    });
+    boxColor.classList.add("gift-design-hidden");
+    ribbonColor.classList.add("gift-design-hidden");
+    sticker.classList.add("gift-design-hidden");
 
-    function chooseSticker(index) {
-        const options = Array.from(sticker.options)
-            .filter(option => option.value !== "");
+    document.querySelectorAll(
+        'label[for="box-color"], label[for="ribbon-color"], label[for="gift-sticker"]'
+    ).forEach(label => label.classList.add("gift-design-hidden"));
 
-        if (options.length) {
-            sticker.value = options[index % options.length].value;
-            sticker.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-    }
-
-    function selectDesign(design, index) {
+    function selectDesign(design) {
         boxColor.value = design.box;
         ribbonColor.value = design.ribbon;
+        sticker.value = design.sticker;
 
-        boxColor.dispatchEvent(new Event("change", { bubbles: true }));
-        ribbonColor.dispatchEvent(new Event("change", { bubbles: true }));
-
-        chooseSticker(index);
+        [boxColor, ribbonColor, sticker].forEach(field => {
+            field.dispatchEvent(new Event("change", { bubbles: true }));
+        });
 
         document.querySelectorAll(".gift-design-option").forEach(button => {
             const selected = button.dataset.design === design.id;
+
             button.classList.toggle("selected", selected);
             button.setAttribute("aria-pressed", String(selected));
         });
 
         const preview = document.getElementById("preview-box");
+        const previewSticker = document.getElementById("preview-sticker");
+        const previewRibbon = document.querySelector(".preview-ribbon");
+
         if (preview) {
             preview.style.background = design.background;
         }
 
-        const previewSticker = document.getElementById("preview-sticker");
         if (previewSticker) {
-            previewSticker.textContent = design.emoji;
+            previewSticker.textContent = design.sticker;
         }
 
-        const ribbon = document.getElementById("preview-ribbon");
-        if (ribbon) {
-            ribbon.style.background = design.ribbon;
+        if (previewRibbon) {
+            previewRibbon.style.background = design.ribbonColor;
         }
     }
 
-    section.querySelectorAll(".gift-design-option").forEach((button) => {
-        button.addEventListener("click", () => {
-            const index = designs.findIndex(
-                design => design.id === button.dataset.design
-            );
+    section.addEventListener("click", event => {
+        const button = event.target.closest("[data-design]");
+        if (!button) return;
 
-            if (index !== -1) {
-                selectDesign(designs[index], index);
-            }
-        });
+        const design = designs.find(
+            item => item.id === button.dataset.design
+        );
+
+        if (design) selectDesign(design);
     });
 
-    selectDesign(designs[0], 0);
+    selectDesign(designs[0]);
 });
