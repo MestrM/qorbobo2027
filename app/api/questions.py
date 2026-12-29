@@ -1,6 +1,8 @@
+
 import hashlib
 import hmac
 import json
+import logging
 import secrets
 from urllib.parse import parse_qsl
 
@@ -18,6 +20,7 @@ from app.core.question_bank import QUESTION_CATEGORIES, FEATURED_QUESTIONS
 
 
 router = APIRouter(prefix="/questions", tags=["Questions"])
+logger = logging.getLogger(__name__)
 
 
 class QuestionSetCreate(BaseModel):
@@ -110,6 +113,7 @@ async def create_question_set(
     user: User = Depends(get_current_user),
 ):
     cleaned_questions = []
+
     for question in data.questions:
         question = question.strip()
         if question and question not in cleaned_questions:
@@ -121,11 +125,13 @@ async def create_question_set(
     token = secrets.token_urlsafe(24)
 
     for text in cleaned_questions:
-        db.add(Question(
-            owner_id=user.id,
-            text=text,
-            share_token=token,
-        ))
+        db.add(
+            Question(
+                owner_id=user.id,
+                text=text,
+                share_token=token,
+            )
+        )
 
     for text in data.custom_questions:
         text = text.strip()
@@ -179,27 +185,78 @@ async def submit_answers(
     if not questions:
         raise HTTPException(404, "Savollar havolasi topilmadi.")
 
+    owner_id = questions[0].owner_id
+
+    if any(q.owner_id != owner_id for q in questions):
+        raise HTTPException(400, "Savollar to‘plamida xatolik bor.")
+
     allowed_ids = {q.id for q in questions}
     submitted_ids = set()
+    saved_count = 0
+
+    responder_name = data.responder_name.strip()
+
+    if not responder_name:
+        raise HTTPException(400, "Ismingizni kiriting.")
 
     for item in data.answers:
         if item.question_id not in allowed_ids:
             raise HTTPException(400, "Savollardan biri noto‘g‘ri.")
+
         if item.question_id in submitted_ids:
             raise HTTPException(400, "Bir savolga ikki marta javob yuborildi.")
+
         submitted_ids.add(item.question_id)
 
-        answer = item.answer_text.strip()
-        if answer:
-            db.add(Answer(
-                question_id=item.question_id,
-                responder_name=data.responder_name.strip(),
-                answer_text=answer,
-                is_anonymous=False,
-            ))
+        answer_text = item.answer_text.strip()
 
+        if answer_text:
+            db.add(
+                Answer(
+                    question_id=item.question_id,
+                    responder_name=responder_name,
+                    answer_text=answer_text,
+                    is_anonymous=False,
+                )
+            )
+            saved_count += 1
+
+    if saved_count == 0:
+        raise HTTPException(400, "Kamida bitta javob yozing.")
+
+    # Avval javoblarni bazaga saqlaymiz.
     await db.commit()
-    return {"success": True, "message": "Javoblaringiz yuborildi!"}
+
+    # So‘ng savollar egasiga Telegram xabari yuboramiz.
+    owner_result = await db.execute(
+        select(User).where(User.id == owner_id)
+    )
+    owner = owner_result.scalar_one_or_none()
+
+    if owner is not None:
+        notification = (
+            "📬 Yangi javoblar keldi!\n\n"
+            f"👤 Javob bergan: {responder_name}\n"
+            f"📝 Javoblar soni: {saved_count} ta\n\n"
+            "🎄 QORBOBO 2027 ilovasiga kirib javoblarni ko‘rishingiz mumkin."
+        )
+
+        try:
+            await bot.send_message(
+                chat_id=owner.telegram_id,
+                text=notification,
+            )
+        except Exception:
+            # Xabar yuborilmasa ham bazadagi javoblar saqlanib qoladi.
+            logger.exception(
+                "Savol egasiga Telegram bildirishnomasi yuborilmadi."
+            )
+
+    return {
+        "success": True,
+        "message": "Javoblaringiz yuborildi!",
+        "saved_count": saved_count,
+    }
 
 
 @router.get("/my")
@@ -215,13 +272,16 @@ async def get_my_question_sets(
     questions = result.scalars().all()
 
     sets = {}
+
     for q in questions:
         key = q.share_token or f"old-{q.id}"
+
         if key not in sets:
             sets[key] = {
                 "share_token": q.share_token,
                 "questions": [],
             }
+
         sets[key]["questions"].append({
             "id": q.id,
             "text": q.text,
@@ -248,6 +308,7 @@ async def get_my_answers(
         raise HTTPException(404, "Savollar to‘plami topilmadi.")
 
     output = []
+
     for question in questions:
         answers_result = await db.execute(
             select(Answer)
