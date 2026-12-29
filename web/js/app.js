@@ -1,4 +1,3 @@
-
 "use strict";
 
 /* QORBOBO 2027 — Mini App */
