@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -222,80 +223,101 @@
 
     <!-- MAKTUB BO‘LIMI -->
     <section id="letters" class="page letter-page">
-        <div class="gift-heading">
-            <p class="eyebrow">ERTAKLARDAGI KABI</p>
-            <h2>✉️ Sehrli maktub</h2>
-            <p>Yaqiningizga eng samimiy tilaklaringizni ertaknamo maktubda yuboring.</p>
-        </div>
 
-        <div class="content-card letter-creator">
-            <div class="letter-step">
-                <span class="gift-step-number">01</span>
-                <h3>📜 Maktub qog‘ozini tanlang</h3>
-                <p class="small-muted">Har bir qog‘oz alohida ertak olamidan ilhomlangan.</p>
-                <div id="letter-paper-designs" class="letter-paper-grid"></div>
+        <!-- HAVOLA ORQALI OCHILADIGAN MAKTUB -->
+        <div id="letter-viewer" class="hidden">
+            <div class="gift-heading">
+                <p class="eyebrow">SIZGA MAXSUS MAKTUB</p>
+                <h2>💌 Sizga maktub keldi!</h2>
+                <p>Yaqiningizdan samimiy tilak.</p>
             </div>
 
-            <div class="letter-step">
-                <span class="gift-step-number">02</span>
-                <h3>✍️ Yozuv uslubini tanlang</h3>
-                <div id="letter-font-designs" class="letter-font-grid"></div>
-            </div>
-
-            <div class="letter-step">
-                <span class="gift-step-number">03</span>
-                <h3>💌 Maktubingizni yozing</h3>
-
-                <label for="letter-sender">Sizning ismingiz</label>
-                <input id="letter-sender" maxlength="100" placeholder="Ismingiz">
-
-                <label for="letter-recipient">Kimga yuboriladi?</label>
-                <input id="letter-recipient" maxlength="100" placeholder="Qabul qiluvchining ismi">
-
-                <label for="letter-title">Maktub sarlavhasi</label>
-                <input id="letter-title" maxlength="200" placeholder="Yurakdan chiqqan tilaklar">
-
-                <label for="letter-message">Tilagingiz</label>
-                <textarea id="letter-message" maxlength="10000"
-                    placeholder="Eng chiroyli tilaklaringizni shu yerga yozing..."></textarea>
-            </div>
-
-            <div class="letter-step">
-                <h3>🌟 Maktubingiz qanday ko‘rinishini ko‘ring</h3>
-                <div id="letter-live-preview">
-                    <div id="letter-preview-paper" class="letter-paper paper-fairytale">
-                        <div class="letter-paper-decoration">✦ ❄ ✦</div>
-                        <h3 id="letter-preview-title">Yurakdan chiqqan tilaklar</h3>
-                        <div id="letter-preview-image"></div>
-                        <p id="letter-preview-message">Xatingiz matni shu yerda ko‘rinadi...</p>
-                        <p id="letter-preview-sender">Mehr bilan, Siz ❤️</p>
-                        <div class="letter-paper-footer">✧ ❄ ✧</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="letter-step">
-                <h3>🖼️ Xohlasangiz, rasm qo‘shing</h3>
-                <input type="file" id="letter-media" accept="image/*">
-                <div id="letter-media-preview">
-                    <p class="small-muted">Hozircha rasm tanlanmagan.</p>
-                </div>
-                <button type="button" id="remove-letter-media" class="secondary-button">
-                    Rasmni olib tashlash
+            <div class="content-card">
+                <p id="letter-view-status" role="status">Maktub yuklanmoqda...</p>
+                <div id="letter-view-content"></div>
+                <button type="button" id="letter-view-back" class="secondary-button">
+                    ← Bosh sahifaga qaytish
                 </button>
             </div>
+        </div>
 
-            <div class="gift-create-area">
-                <button id="create-letter-button">✉️ Sehrli maktubni yaratish</button>
-                <p id="letter-status" role="status"></p>
+        <!-- MAKTUB YARATISH QISMI -->
+        <div id="letter-creator-area">
+            <div class="gift-heading">
+                <p class="eyebrow">ERTAKLARDAGI KABI</p>
+                <h2>✉️ Sehrli maktub</h2>
+                <p>Yaqiningizga eng samimiy tilaklaringizni ertaknamo maktubda yuboring.</p>
             </div>
 
-            <div id="letter-share-area" class="hidden">
-                <h3>🎉 Maktubingiz tayyor!</h3>
-                <label for="letter-share-link">Maktub havolasi</label>
-                <input id="letter-share-link" readonly>
-                <button id="copy-letter-link">Havolani nusxalash</button>
-                <button id="share-letter-link">Telegram orqali yuborish</button>
+            <div class="content-card letter-creator">
+                <div class="letter-step">
+                    <span class="gift-step-number">01</span>
+                    <h3>📜 Maktub qog‘ozini tanlang</h3>
+                    <p class="small-muted">Har bir qog‘oz alohida ertak olamidan ilhomlangan.</p>
+                    <div id="letter-paper-designs" class="letter-paper-grid"></div>
+                </div>
+
+                <div class="letter-step">
+                    <span class="gift-step-number">02</span>
+                    <h3>✍️ Yozuv uslubini tanlang</h3>
+                    <div id="letter-font-designs" class="letter-font-grid"></div>
+                </div>
+
+                <div class="letter-step">
+                    <span class="gift-step-number">03</span>
+                    <h3>💌 Maktubingizni yozing</h3>
+
+                    <label for="letter-sender">Sizning ismingiz</label>
+                    <input id="letter-sender" maxlength="100" placeholder="Ismingiz">
+
+                    <label for="letter-recipient">Kimga yuboriladi?</label>
+                    <input id="letter-recipient" maxlength="100" placeholder="Qabul qiluvchining ismi">
+
+                    <label for="letter-title">Maktub sarlavhasi</label>
+                    <input id="letter-title" maxlength="200" placeholder="Yurakdan chiqqan tilaklar">
+
+                    <label for="letter-message">Tilagingiz</label>
+                    <textarea id="letter-message" maxlength="10000"
+                        placeholder="Eng chiroyli tilaklaringizni shu yerga yozing..."></textarea>
+                </div>
+
+                <div class="letter-step">
+                    <h3>🌟 Maktubingiz qanday ko‘rinishini ko‘ring</h3>
+                    <div id="letter-live-preview">
+                        <div id="letter-preview-paper" class="letter-paper paper-fairytale">
+                            <div class="letter-paper-decoration">✦ ❄ ✦</div>
+                            <h3 id="letter-preview-title">Yurakdan chiqqan tilaklar</h3>
+                            <div id="letter-preview-image"></div>
+                            <p id="letter-preview-message">Xatingiz matni shu yerda ko‘rinadi...</p>
+                            <p id="letter-preview-sender">Mehr bilan, Siz ❤️</p>
+                            <div class="letter-paper-footer">✧ ❄ ✧</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="letter-step">
+                    <h3>🖼️ Xohlasangiz, rasm qo‘shing</h3>
+                    <input type="file" id="letter-media" accept="image/*">
+                    <div id="letter-media-preview">
+                        <p class="small-muted">Hozircha rasm tanlanmagan.</p>
+                    </div>
+                    <button type="button" id="remove-letter-media" class="secondary-button">
+                        Rasmni olib tashlash
+                    </button>
+                </div>
+
+                <div class="gift-create-area">
+                    <button id="create-letter-button">✉️ Sehrli maktubni yaratish</button>
+                    <p id="letter-status" role="status"></p>
+                </div>
+
+                <div id="letter-share-area" class="hidden">
+                    <h3>🎉 Maktubingiz tayyor!</h3>
+                    <label for="letter-share-link">Maktub havolasi</label>
+                    <input id="letter-share-link" readonly>
+                    <button id="copy-letter-link">Havolani nusxalash</button>
+                    <button id="share-letter-link">Telegram orqali yuborish</button>
+                </div>
             </div>
         </div>
     </section>
