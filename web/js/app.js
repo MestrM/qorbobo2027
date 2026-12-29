@@ -1,3 +1,4 @@
+
 "use strict";
 
 /* QORBOBO 2027 — asosiy Mini App */
@@ -15,7 +16,13 @@ const state = {
     publicToken: null,
     publicQuestions: [],
     questionSets: [],
+
+    // Yangi 3D sovg‘a sozlamalari
     selectedGiftDesign: "christmas",
+    selectedGiftBox: "red",
+    selectedGiftRibbon: "gold",
+    selectedGiftSticker: "🎄",
+
     selectedLetterPaper: "winter",
     selectedLetterFont: "elegant",
     letterFile: null
@@ -107,6 +114,8 @@ const LETTER_FONTS = [
     { id: "book", name: "Kitob uslubi", family: "Palatino Linotype,serif", sample: "Samimiy tilaklar" },
     { id: "soft", name: "Yumshoq", family: "Verdana,sans-serif", sample: "Samimiy tilaklar" }
 ];
+
+/* TELEGRAM */
 
 if (tg) {
     tg.ready();
@@ -382,8 +391,10 @@ function renderQuestionCategories() {
 function renderSelectedQuestions() {
     if (!$("selected-questions")) return;
 
-    $("selected-count").textContent =
-        `Tanlangan savollar: ${state.selectedQuestions.length} ta`;
+    if ($("selected-count")) {
+        $("selected-count").textContent =
+            `Tanlangan savollar: ${state.selectedQuestions.length} ta`;
+    }
 
     if (!state.selectedQuestions.length) {
         $("selected-questions").innerHTML =
@@ -427,12 +438,18 @@ $("selected-questions")?.addEventListener("click", event => {
 });
 
 $("show-more-questions")?.addEventListener("click", () => {
-    const hidden = $("all-questions").classList.toggle("hidden");
-    $("show-more-questions").textContent = hidden ? "Yana savollar" : "Savollarni yashirish";
+    const allQuestions = $("all-questions");
+    if (!allQuestions) return;
+
+    const hidden = allQuestions.classList.toggle("hidden");
+    $("show-more-questions").textContent =
+        hidden ? "Yana savollar" : "Savollarni yashirish";
 });
 
 $("add-custom-question")?.addEventListener("click", () => {
     const input = $("custom-question-input");
+    if (!input) return;
+
     const value = input.value.trim();
 
     if (!value) {
@@ -448,6 +465,8 @@ $("add-custom-question")?.addEventListener("click", () => {
 
 async function saveQuestionSet() {
     const button = $("save-question-set");
+
+    if (!button) return;
 
     if (!state.selectedQuestions.length) {
         showStatus("question-status", "Kamida bitta savol tanlang.", true);
@@ -469,8 +488,8 @@ async function saveQuestionSet() {
 
         const link = botStartLink(`questions_${data.share_token}`);
 
-        $("question-share-link").value = link;
-        $("question-share-area").classList.remove("hidden");
+        if ($("question-share-link")) $("question-share-link").value = link;
+        $("question-share-area")?.classList.remove("hidden");
 
         showStatus("question-status",
             `Tayyor! ${data.question_count} ta savol uchun havola yaratildi.`);
@@ -489,7 +508,7 @@ $("save-question-set")?.addEventListener("click", saveQuestionSet);
 
 $("copy-question-link")?.addEventListener("click", async () => {
     try {
-        await copyText($("question-share-link").value);
+        await copyText($("question-share-link")?.value);
         showStatus("question-status", "Havola nusxalandi!");
     } catch (error) {
         showStatus("question-status", error.message, true);
@@ -498,7 +517,7 @@ $("copy-question-link")?.addEventListener("click", async () => {
 
 $("share-question-link")?.addEventListener("click", () => {
     try {
-        shareTelegram($("question-share-link").value,
+        shareTelegram($("question-share-link")?.value,
             "Senga bir nechta savollarim bor. Javob berib yubor! 💌");
     } catch (error) {
         showStatus("question-status", error.message, true);
@@ -510,7 +529,10 @@ $("share-question-link")?.addEventListener("click", () => {
 async function loadPublicQuestions(token) {
     state.publicToken = token;
     showPage("answer-form-page");
-    $("public-questions-list").textContent = "Savollar yuklanmoqda...";
+
+    if ($("public-questions-list")) {
+        $("public-questions-list").textContent = "Savollar yuklanmoqda...";
+    }
 
     try {
         const data = await apiRequest(
@@ -518,7 +540,9 @@ async function loadPublicQuestions(token) {
         );
 
         state.publicQuestions = data.questions || [];
-        if (!state.publicQuestions.length) throw new Error("Bu havolada savollar yo‘q.");
+        if (!state.publicQuestions.length) {
+            throw new Error("Bu havolada savollar yo‘q.");
+        }
 
         $("public-questions-list").innerHTML = state.publicQuestions
             .map((question, index) => `
@@ -532,12 +556,14 @@ async function loadPublicQuestions(token) {
                 </div>
             `).join("");
     } catch (error) {
-        $("public-questions-list").textContent = error.message;
+        if ($("public-questions-list")) {
+            $("public-questions-list").textContent = error.message;
+        }
     }
 }
 
 async function submitAnswers() {
-    const name = $("responder-name").value.trim();
+    const name = $("responder-name")?.value.trim();
 
     if (!name) {
         showStatus("answer-status", "Ismingizni kiriting.", true);
@@ -566,6 +592,8 @@ async function submitAnswers() {
     }
 
     const button = $("submit-answers");
+    if (!button) return;
+
     button.disabled = true;
     showStatus("answer-status", "Javoblar yuborilmoqda...");
 
@@ -586,7 +614,7 @@ async function submitAnswers() {
             field.disabled = true;
         });
 
-        $("responder-name").disabled = true;
+        if ($("responder-name")) $("responder-name").disabled = true;
         tg?.HapticFeedback?.notificationOccurred("success");
     } catch (error) {
         showStatus("answer-status", error.message, true);
@@ -637,6 +665,8 @@ async function loadMyQuestionSets() {
 
 async function loadReceivedAnswers(token) {
     const container = $("received-answers");
+    if (!container) return;
+
     container.classList.remove("hidden");
     container.textContent = "Javoblar yuklanmoqda...";
 
@@ -674,93 +704,125 @@ $("my-question-sets")?.addEventListener("click", event => {
     if (button) loadReceivedAnswers(button.dataset.viewAnswers);
 });
 
-/* SOVG‘A DIZAYNLARI */
+/* 3D SOVG‘A DIZAYNLARI */
 
-function applyGiftDesign(id) {
-    const design = GIFT_DESIGNS[id];
-    if (!design) return;
+const GIFT_COLORS = ["red", "blue", "green", "gold", "purple", "white"];
 
-    state.selectedGiftDesign = id;
+function updateGiftPreview() {
+    const preview = $("preview-box");
+    if (!preview) return;
 
-    if ($("box-color")) $("box-color").value = design.box;
-    if ($("ribbon-color")) $("ribbon-color").value = design.ribbon;
-    if ($("gift-sticker")) $("gift-sticker").value = design.sticker;
+    const body = preview.querySelector(".gift-box-body");
+    const lid = preview.querySelector(".gift-box-lid");
+    const ribbon = preview.querySelector(".gift-box-ribbon");
+    const bow = preview.querySelector(".gift-box-bow");
 
-    document.querySelectorAll(".gift-design-option").forEach(button => {
-        const selected = button.dataset.design === id;
+    if (body) {
+        body.classList.remove(...GIFT_COLORS.map(color => `box-${color}`));
+        body.classList.add(`box-${state.selectedGiftBox}`);
+    }
+
+    if (lid) {
+        lid.classList.remove(...GIFT_COLORS.map(color => `box-${color}`));
+        lid.classList.add(`box-${state.selectedGiftBox}`);
+    }
+
+    if (ribbon) {
+        ribbon.classList.remove(...GIFT_COLORS.map(color => `ribbon-${color}`));
+        ribbon.classList.add(`ribbon-${state.selectedGiftRibbon}`);
+    }
+
+    if (bow) {
+        bow.classList.remove(...GIFT_COLORS.map(color => `ribbon-${color}`));
+        bow.classList.add(`ribbon-${state.selectedGiftRibbon}`);
+    }
+
+    if ($("preview-sticker")) {
+        $("preview-sticker").textContent = state.selectedGiftSticker;
+    }
+
+    if ($("preview-title")) {
+        $("preview-title").textContent =
+            $("gift-title")?.value.trim() || "Yangi yil mo‘jizasi";
+    }
+
+    // Eski select elementlari bilan moslik
+    if ($("box-color")) $("box-color").value = state.selectedGiftBox;
+    if ($("ribbon-color")) $("ribbon-color").value = state.selectedGiftRibbon;
+    if ($("gift-sticker")) $("gift-sticker").value = state.selectedGiftSticker;
+}
+
+function updateGiftSelection(selector, dataAttribute, selectedValue) {
+    document.querySelectorAll(selector).forEach(button => {
+        const selected = button.dataset[dataAttribute] === selectedValue;
         button.classList.toggle("selected", selected);
         button.setAttribute("aria-pressed", String(selected));
     });
+}
 
+function selectGiftBox(color) {
+    if (!GIFT_COLORS.includes(color)) return;
+
+    state.selectedGiftBox = color;
+    updateGiftSelection(".gift-design-option", "boxColor", color);
     updateGiftPreview();
+
+    tg?.HapticFeedback?.selectionChanged();
+}
+
+function selectGiftRibbon(color) {
+    if (!GIFT_COLORS.includes(color)) return;
+
+    state.selectedGiftRibbon = color;
+    updateGiftSelection(".ribbon-option", "ribbonColor", color);
+    updateGiftPreview();
+
+    tg?.HapticFeedback?.selectionChanged();
+}
+
+function selectGiftSticker(sticker) {
+    if (!sticker) return;
+
+    state.selectedGiftSticker = sticker;
+    updateGiftSelection(".sticker-option", "sticker", sticker);
+    updateGiftPreview();
+
     tg?.HapticFeedback?.selectionChanged();
 }
 
 function setupGiftDesigns() {
     if (!$("gifts")) return;
 
-    if (!document.querySelector('link[href*="gift-designs.css"]')) {
-        const link = document.createElement("link");
-        link.rel = "stylesheet";
-        link.href = "/static/css/gift-designs.css";
-        document.head.appendChild(link);
-    }
+    const designContainer = $("gift-design-options");
 
-    const container = $("gift-design-options");
-    if (!container) return;
+    // Quti ranglari
+    designContainer?.addEventListener("click", event => {
+        const button = event.target.closest(".gift-design-option");
+        if (!button) return;
 
-    container.className = "gift-design-section";
-    container.innerHTML = `
-        <h3>🎁 Sovg‘a qutisini tanlang</h3>
-        <p class="gift-design-subtitle">Oltita maxsus bezatilgan qutidan birini tanlang.</p>
-        <div class="gift-design-grid">
-            ${Object.entries(GIFT_DESIGNS).map(([id, design]) => `
-                <button type="button" class="gift-design-option"
-                    data-design="${id}" aria-pressed="false">
-                    <span class="gift-design-preview"
-                        style="background:${design.background}">
-                        <span class="gift-design-ribbon"
-                            style="background:${design.ribbonColor}"></span>
-                        <span class="gift-design-emoji">${design.emoji}</span>
-                    </span>
-                    <span class="gift-design-name">${design.name}</span>
-                    <span class="gift-design-description">${design.description}</span>
-                </button>
-            `).join("")}
-        </div>
-    `;
-
-    document.querySelectorAll(
-        'label[for="box-color"],label[for="ribbon-color"],label[for="gift-sticker"]'
-    ).forEach(label => label.classList.add("gift-design-hidden"));
-
-    ["box-color", "ribbon-color", "gift-sticker"].forEach(id => {
-        $(id)?.classList.add("gift-design-hidden");
+        selectGiftBox(button.dataset.boxColor);
     });
 
-    container.addEventListener("click", event => {
-        const button = event.target.closest("[data-design]");
-        if (button) applyGiftDesign(button.dataset.design);
+    // Lenta ranglari
+    document.querySelectorAll(".ribbon-option").forEach(button => {
+        button.addEventListener("click", () => {
+            selectGiftRibbon(button.dataset.ribbonColor);
+        });
     });
 
-    applyGiftDesign(state.selectedGiftDesign);
-}
+    // Stikerlar
+    document.querySelectorAll(".sticker-option").forEach(button => {
+        button.addEventListener("click", () => {
+            selectGiftSticker(button.dataset.sticker);
+        });
+    });
 
-function updateGiftPreview() {
-    if (!$("preview-box")) return;
+    // Dastlabki ko‘rinish
+    updateGiftSelection(".gift-design-option", "boxColor", state.selectedGiftBox);
+    updateGiftSelection(".ribbon-option", "ribbonColor", state.selectedGiftRibbon);
+    updateGiftSelection(".sticker-option", "sticker", state.selectedGiftSticker);
 
-    const design = GIFT_DESIGNS[state.selectedGiftDesign] || GIFT_DESIGNS.christmas;
-
-    $("preview-box").style.background = design.background;
-    $("preview-sticker").textContent = design.sticker;
-
-    const ribbon = document.querySelector(".preview-ribbon");
-    if (ribbon) ribbon.style.background = design.ribbonColor;
-
-    if ($("preview-title")) {
-        $("preview-title").textContent =
-            $("gift-title")?.value.trim() || "Yangi yil mo‘jizasi";
-    }
+    updateGiftPreview();
 }
 
 $("gift-title")?.addEventListener("input", updateGiftPreview);
@@ -768,45 +830,52 @@ $("gift-title")?.addEventListener("input", updateGiftPreview);
 /* SOVG‘A YARATISH */
 
 async function createGift() {
-    const sender = $("gift-sender").value.trim();
-    const recipient = $("gift-recipient").value.trim();
-    const title = $("gift-title").value.trim();
-    const message = $("gift-message").value.trim();
-    const design = GIFT_DESIGNS[state.selectedGiftDesign];
+    const sender = $("gift-sender")?.value.trim();
+    const recipient = $("gift-recipient")?.value.trim();
+    const title = $("gift-title")?.value.trim();
+    const message = $("gift-message")?.value.trim();
 
     if (!sender || !title || !message) {
         showStatus("gift-status", "Ismingiz, sovg‘a nomi va xabarni kiriting.", true);
         return;
     }
 
+    if (!tg?.initData) {
+        showStatus("gift-status", "Sovg‘a yaratish uchun ilovani Telegram ichidan oching.", true);
+        return;
+    }
+
     const button = $("create-gift-button");
+    if (!button) return;
+
     button.disabled = true;
     showStatus("gift-status", "Sovg‘a tayyorlanmoqda...");
 
     try {
         const data = await apiRequest("/api/gifts/", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: authHeaders(),
             body: JSON.stringify({
                 sender_name: sender,
                 recipient_name: recipient || null,
                 title,
                 message,
-                box_color: design.box,
-                ribbon_color: design.ribbon,
-                sticker: design.sticker
+                box_color: state.selectedGiftBox,
+                ribbon_color: state.selectedGiftRibbon,
+                sticker: state.selectedGiftSticker
             })
         });
 
         const link = data.share_url || botStartLink(`gift_${data.id}`);
 
-        $("gift-share-link").value = link;
-        $("gift-share-area").classList.remove("hidden");
+        if ($("gift-share-link")) $("gift-share-link").value = link;
+        $("gift-share-area")?.classList.remove("hidden");
 
         showStatus("gift-status", "🎉 Sovg‘angiz yaratildi!");
         tg?.HapticFeedback?.notificationOccurred("success");
     } catch (error) {
         showStatus("gift-status", error.message, true);
+        tg?.HapticFeedback?.notificationOccurred("error");
     } finally {
         button.disabled = false;
     }
@@ -816,7 +885,7 @@ $("create-gift-button")?.addEventListener("click", createGift);
 
 $("copy-gift-link")?.addEventListener("click", async () => {
     try {
-        await copyText($("gift-share-link").value);
+        await copyText($("gift-share-link")?.value);
         showStatus("gift-status", "Havola nusxalandi!");
     } catch (error) {
         showStatus("gift-status", error.message, true);
@@ -825,7 +894,7 @@ $("copy-gift-link")?.addEventListener("click", async () => {
 
 $("share-gift-link")?.addEventListener("click", () => {
     try {
-        shareTelegram($("gift-share-link").value, "Senga Yangi yil sovg‘am bor! 🎁");
+        shareTelegram($("gift-share-link")?.value, "Senga Yangi yil sovg‘am bor! 🎁");
     } catch (error) {
         showStatus("gift-status", error.message, true);
     }
@@ -835,12 +904,18 @@ $("share-gift-link")?.addEventListener("click", () => {
 
 async function openGift(id) {
     showPage("home");
-    $("gift-view").classList.remove("hidden");
-    $("gift-view-content").textContent = "Sovg‘a yuklanmoqda...";
+
+    $("gift-view")?.classList.remove("hidden");
+
+    if ($("gift-view-content")) {
+        $("gift-view-content").textContent = "Sovg‘a yuklanmoqda...";
+    }
 
     try {
         const data = await apiRequest(`/api/gifts/${encodeURIComponent(id)}`);
         const content = $("gift-view-content");
+        if (!content) return;
+
         content.replaceChildren();
 
         const heading = document.createElement("h3");
@@ -859,15 +934,18 @@ async function openGift(id) {
 
             const sender = document.createElement("p");
             sender.textContent = `— ${data.sender_name}`;
+
             content.append(message, sender);
         }
     } catch (error) {
-        $("gift-view-content").textContent = error.message;
+        if ($("gift-view-content")) {
+            $("gift-view-content").textContent = error.message;
+        }
     }
 }
 
 $("close-gift-button")?.addEventListener("click", () => {
-    $("gift-view").classList.add("hidden");
+    $("gift-view")?.classList.add("hidden");
     showPage("home");
 });
 
@@ -902,6 +980,7 @@ function setupLetterDesigns() {
     papers.addEventListener("click", event => {
         const button = event.target.closest("[data-paper]");
         if (!button) return;
+
         state.selectedLetterPaper = button.dataset.paper;
         updateLetterDesign();
     });
@@ -909,6 +988,7 @@ function setupLetterDesigns() {
     fonts.addEventListener("click", event => {
         const button = event.target.closest("[data-font]");
         if (!button) return;
+
         state.selectedLetterFont = button.dataset.font;
         updateLetterDesign();
     });
@@ -989,13 +1069,15 @@ $("letter-media")?.addEventListener("change", event => {
     state.letterFile = file;
 
     const preview = $("letter-media-preview");
-    preview.replaceChildren();
+    if (preview) {
+        preview.replaceChildren();
 
-    const image = document.createElement("img");
-    image.src = URL.createObjectURL(file);
-    image.alt = "Tanlangan rasm yoki GIF";
-    image.className = "letter-attached-image";
-    preview.appendChild(image);
+        const image = document.createElement("img");
+        image.src = URL.createObjectURL(file);
+        image.alt = "Tanlangan rasm yoki GIF";
+        image.className = "letter-attached-image";
+        preview.appendChild(image);
+    }
 
     updateLetterPreview();
     showStatus("letter-status", "Rasm yoki GIF biriktirildi.");
@@ -1003,37 +1085,47 @@ $("letter-media")?.addEventListener("change", event => {
 
 $("remove-letter-media")?.addEventListener("click", () => {
     state.letterFile = null;
+
     if ($("letter-media")) $("letter-media").value = "";
+
     if ($("letter-media-preview")) {
         $("letter-media-preview").innerHTML =
             '<p class="small-muted">Hozircha rasm tanlanmagan.</p>';
     }
+
     updateLetterPreview();
     showStatus("letter-status", "Biriktirma olib tashlandi.");
 });
 
-/* XAT YARATISH
-   Backend /api/letters/ endpointi keyingi bosqichda qo‘shiladi. */
+/* XAT YARATISH */
 
 async function createLetter() {
-    const sender = $("letter-sender").value.trim();
-    const recipient = $("letter-recipient").value.trim();
-    const title = $("letter-title").value.trim();
-    const message = $("letter-message").value.trim();
+    const sender = $("letter-sender")?.value.trim();
+    const recipient = $("letter-recipient")?.value.trim();
+    const title = $("letter-title")?.value.trim();
+    const message = $("letter-message")?.value.trim();
 
     if (!sender || !title || !message) {
         showStatus("letter-status", "Ismingiz, sarlavha va xat matnini kiriting.", true);
         return;
     }
 
+    if (!tg?.initData) {
+        showStatus("letter-status", "Xat yaratish uchun Telegram ichidan oching.", true);
+        return;
+    }
+
     const button = $("create-letter-button");
+    if (!button) return;
+
     button.disabled = true;
     showStatus("letter-status", "Xatingiz tayyorlanmoqda...");
 
     try {
         const form = new FormData();
+
         form.append("sender_name", sender);
-        form.append("recipient_name", recipient);
+        form.append("recipient_name", recipient || "");
         form.append("title", title);
         form.append("message", message);
         form.append("paper", state.selectedLetterPaper);
@@ -1043,18 +1135,16 @@ async function createLetter() {
             form.append("media", state.letterFile);
         }
 
-        const headers = {};
-        if (tg?.initData) {
-            headers.Authorization = `tma ${tg.initData}`;
-        }
-
         const response = await fetch("/api/letters/", {
             method: "POST",
-            headers,
+            headers: {
+                Authorization: `tma ${tg.initData}`
+            },
             body: form
         });
 
         const data = await response.json().catch(() => ({}));
+
         if (!response.ok) {
             throw new Error(data.detail || "Xatni saqlashda xatolik.");
         }
@@ -1062,10 +1152,12 @@ async function createLetter() {
         const link = data.share_url ||
             (data.share_token ? botStartLink(`letter_${data.share_token}`) : "");
 
-        if (!link) throw new Error("Xat yaratildi, lekin havola qaytmadi.");
+        if (!link) {
+            throw new Error("Xat yaratildi, lekin havola qaytmadi.");
+        }
 
-        $("letter-share-link").value = link;
-        $("letter-share-area").classList.remove("hidden");
+        if ($("letter-share-link")) $("letter-share-link").value = link;
+        $("letter-share-area")?.classList.remove("hidden");
 
         showStatus("letter-status", "🎉 Xatingiz yaratildi!");
         tg?.HapticFeedback?.notificationOccurred("success");
@@ -1080,7 +1172,7 @@ $("create-letter-button")?.addEventListener("click", createLetter);
 
 $("copy-letter-link")?.addEventListener("click", async () => {
     try {
-        await copyText($("letter-share-link").value);
+        await copyText($("letter-share-link")?.value);
         showStatus("letter-status", "Xat havolasi nusxalandi!");
     } catch (error) {
         showStatus("letter-status", error.message, true);
@@ -1089,7 +1181,7 @@ $("copy-letter-link")?.addEventListener("click", async () => {
 
 $("share-letter-link")?.addEventListener("click", () => {
     try {
-        shareTelegram($("letter-share-link").value, "Senga maxsus Yangi yil xati yubordim! ✉️");
+        shareTelegram($("letter-share-link")?.value, "Senga maxsus Yangi yil xati yubordim! ✉️");
     } catch (error) {
         showStatus("letter-status", error.message, true);
     }
@@ -1103,7 +1195,7 @@ function initializeInvite() {
 
 $("copy-invite-button")?.addEventListener("click", async () => {
     try {
-        await copyText($("invite-link").value);
+        await copyText($("invite-link")?.value);
         showStatus("invite-status", "Taklif havolasi nusxalandi!");
     } catch (error) {
         showStatus("invite-status", error.message, true);
@@ -1141,11 +1233,11 @@ function setupSnow() {
     document.body.appendChild(layer);
 }
 
-/* TAKLIF VA ORQAGA QAYTISH */
+/* TELEGRAM ORQAGA QAYTISH */
 
 if (tg?.BackButton) {
     tg.BackButton.onClick(() => {
-        if ($("gift-view")) $("gift-view").classList.add("hidden");
+        $("gift-view")?.classList.add("hidden");
         showPage("home");
         tg.BackButton.hide();
     });
