@@ -1,3 +1,4 @@
+
 import logging
 
 from aiogram import Router
@@ -72,8 +73,9 @@ async def start_handler(message: Message):
     except Exception:
         logger.exception("Foydalanuvchini ro‘yxatdan o‘tkazishda xato")
         await message.answer(
+            "🎅 HO-HO-HO!\n\n"
             "Hozircha ro‘yxatdan o‘tishda xatolik yuz berdi. "
-            "Birozdan keyin qayta urinib ko‘ring."
+            "Iltimos, birozdan keyin qayta urinib ko‘ring."
         )
         return
 
@@ -85,7 +87,7 @@ async def start_handler(message: Message):
         gift_id_text = payload[5:]
 
         if not gift_id_text.isdigit():
-            await message.answer("Bu sovg‘a havolasi noto‘g‘ri.")
+            await message.answer("🎁 Bu sovg‘a havolasi noto‘g‘ri.")
             return
 
         gift_id = int(gift_id_text)
@@ -97,12 +99,12 @@ async def start_handler(message: Message):
             gift = result.scalar_one_or_none()
 
             if not gift:
-                await message.answer("Bu sovg‘a topilmadi.")
+                await message.answer("🎁 Bu sovg‘a topilmadi.")
                 return
 
             if gift.recipient_id is not None and gift.recipient_id != user.id:
                 await message.answer(
-                    "Bu sovg‘a boshqa foydalanuvchiga yuborilgan."
+                    "🎁 Bu sovg‘a boshqa foydalanuvchiga yuborilgan."
                 )
                 return
 
@@ -110,8 +112,8 @@ async def start_handler(message: Message):
             await db.commit()
 
         await message.answer(
-            "🎁 Sizga maxsus Yangi yil sovg‘asi yuborilgan!\n\n"
-            "Sovg‘angiz 2027-yil 1-yanvar kuni ochiladi.",
+            "🎅 HO-HO-HO! Sizga maxsus Yangi yil sovg‘asi yuborilgan! 🎁\n\n"
+            "Sovg‘angiz 2027-yil 1-yanvar kuni ochiladi. ❄️",
             reply_markup=app_keyboard(f"{WEBAPP_URL}/?gift={gift_id}"),
         )
         return
@@ -121,11 +123,12 @@ async def start_handler(message: Message):
         token = payload[len("questions_"):]
 
         if not token:
-            await message.answer("Savollar havolasi noto‘g‘ri.")
+            await message.answer("💌 Savollar havolasi noto‘g‘ri.")
             return
 
         await message.answer(
-            "💌 Sizni savollarga javob berishga taklif qilishdi!",
+            "🎄 Sizni qiziqarli savollarga javob berishga taklif qilishdi!\n\n"
+            "Tayyormisiz? 🎅",
             reply_markup=app_keyboard(
                 f"{WEBAPP_URL}/?questions={token}"
             ),
@@ -137,11 +140,12 @@ async def start_handler(message: Message):
         token = payload[len("letter_"):]
 
         if not token:
-            await message.answer("Xat havolasi noto‘g‘ri.")
+            await message.answer("✉️ Xat havolasi noto‘g‘ri.")
             return
 
         await message.answer(
-            "✉️ Sizga maxsus Yangi yil maktubi yuborildi!",
+            "🎅 HO-HO-HO! Sizga maxsus Yangi yil maktubi keldi! 💌\n\n"
+            "Qani, uni birgalikda ochamiz! 🎁",
             reply_markup=app_keyboard(
                 f"{WEBAPP_URL}/?letter={token}"
             ),
@@ -150,8 +154,15 @@ async def start_handler(message: Message):
 
     # Oddiy /start
     await message.answer(
-        "🎄 QORBOBO 2027 ga xush kelibsiz!\n\n"
-        "Bu yerda yaqinlaringizga sovg‘alar, maktublar "
-        "va Yangi yil tilaklarini yuborishingiz mumkin.",
+        "🎅 HO-HO-HO! YANGI YILINGIZ BILAN! 🎄✨\n\n"
+        "Aziz do‘stim, Qorbobo sizni 2027-yil bilan "
+        "chin qalbdan tabriklaydi! 🎁❄️\n\n"
+        "🌟 Yangi yil sizga quvonch, omad va unutilmas "
+        "lahzalar olib kelsin!\n\n"
+        "🤔 Do‘stlaringiz va yaqinlaringiz siz haqingizda "
+        "qanday fikrda ekanligini bilishni xohlaysizmi?\n\n"
+        "💌 Ularning fikrlarini bilib oling, bayramona "
+        "sarguzashtga qo‘shiling!\n\n"
+        "🎄 Pastdagi tugmani bosing va boshlang! 🚀",
         reply_markup=app_keyboard(WEBAPP_URL),
     )
