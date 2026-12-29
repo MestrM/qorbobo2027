@@ -19,6 +19,8 @@ from app.api.wishes import router as wishes_router
 from app.api.gifts import router as gifts_router
 from app.api.questions import router as questions_router
 
+from app.api.letters import router as letters_router
+
 
 # LOGGING
 logging.basicConfig(
@@ -99,6 +101,8 @@ app.include_router(users_router, prefix="/api")
 app.include_router(wishes_router, prefix="/api")
 app.include_router(gifts_router, prefix="/api")
 app.include_router(questions_router, prefix="/api")
+
+app.include_router(letters_router)
 
 
 # STATIC FILES
