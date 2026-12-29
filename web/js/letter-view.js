@@ -1,209 +1,238 @@
 
+"use strict";
+
+/* =========================================
+   QORBOBO 2027 — MAKTUBNI OCHISH
+========================================= */
+
 (() => {
-    "use strict";
+    const $ = id => document.getElementById(id);
 
-    const API_URL = "/api/letters/";
+    const PAPER_CLASSES = {
+        winter: "paper-winter",
+        fairytale: "paper-fairytale",
+        snowqueen: "paper-snowqueen",
+        enchanted: "paper-enchanted",
+        starlight: "paper-starlight",
+        golden: "paper-golden"
+    };
 
-    const params = new URLSearchParams(window.location.search);
-    const token = params.get("letter");
-
-    const ALLOWED_PAPERS = [
-        "winter",
-        "vintage",
-        "flowers",
-        "gold",
-        "christmas",
-        "night"
-    ];
-
-    const ALLOWED_FONTS = [
-        "elegant",
-        "classic",
-        "handwriting",
-        "modern",
-        "book",
-        "soft"
-    ];
-
-    function element(id) {
-        return document.getElementById(id);
-    }
-
-    function showMessage(message) {
-        const status = element("letter-status");
-
-        if (status) {
-            status.textContent = message;
-            status.style.display = "block";
+    const FONT_CLASSES = {
+        elegant: {
+            className: "font-elegant",
+            family: "Georgia, serif"
+        },
+        classic: {
+            className: "font-classic",
+            family: "Arial, sans-serif"
+        },
+        handwriting: {
+            className: "font-handwriting",
+            family: "cursive"
+        },
+        modern: {
+            className: "font-modern",
+            family: "Trebuchet MS, sans-serif"
+        },
+        book: {
+            className: "font-book",
+            family: "Palatino Linotype, serif"
+        },
+        soft: {
+            className: "font-soft",
+            family: "Verdana, sans-serif"
         }
+    };
+
+    function createElement(tag, className, text) {
+        const element = document.createElement(tag);
+
+        if (className) {
+            element.className = className;
+        }
+
+        if (text !== undefined) {
+            element.textContent = text;
+        }
+
+        return element;
     }
 
     function showLetterPage() {
-        const page = element("letters");
+        const viewer = $("letter-viewer");
+        const creator = $("letter-creator-area");
 
-        if (!page) {
-            console.error("Letters page topilmadi.");
-            return false;
-        }
-
-        // Faqat sahifalarni almashtirish.
-        document.querySelectorAll(".page, section[id]").forEach(item => {
-            item.classList.remove("active");
-            item.style.display = "none";
+        document.querySelectorAll(".page").forEach(page => {
+            page.classList.toggle("active", page.id === "letters");
         });
 
-        page.style.display = "block";
-        page.classList.add("active");
-
-        return true;
-    }
-
-    function hideLetterEditor() {
-        const ids = [
-            "letter-paper-designs",
-            "letter-font-designs",
-            "create-letter-button",
-            "letter-media",
-            "letter-media-preview",
-            "letter-sender",
-            "letter-recipient",
-            "letter-title",
-            "letter-message"
-        ];
-
-        ids.forEach(id => {
-            const item = element(id);
-
-            if (item) {
-                item.style.display = "none";
-            }
+        document.querySelectorAll(".nav-item").forEach(item => {
+            item.classList.toggle(
+                "active",
+                item.dataset.page === "letters"
+            );
         });
 
-        const shareArea = element("letter-share-area");
+        if (viewer) viewer.classList.remove("hidden");
+        if (creator) creator.classList.add("hidden");
 
-        if (shareArea) {
-            shareArea.style.display = "none";
-        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function renderLetter(data) {
-        const paper = element("letter-preview-paper");
-        const title = element("letter-preview-title");
-        const message = element("letter-preview-message");
-        const sender = element("letter-preview-sender");
-        const image = element("letter-preview-image");
+    function showCreatorPage() {
+        const viewer = $("letter-viewer");
+        const creator = $("letter-creator-area");
 
-        const recipient = element("letter-recipient");
+        if (viewer) viewer.classList.add("hidden");
+        if (creator) creator.classList.remove("hidden");
 
-        const safePaper = ALLOWED_PAPERS.includes(data.paper)
-            ? data.paper
-            : "winter";
-
-        const safeFont = ALLOWED_FONTS.includes(data.font)
-            ? data.font
-            : "elegant";
-
-        if (paper) {
-            paper.className = "";
-            paper.classList.add("paper-" + safePaper);
-            paper.classList.add("font-" + safeFont);
-        }
-
-        if (title) {
-            title.textContent = data.title || "Yangi yil maktubi";
-        }
-
-        if (message) {
-            message.textContent = data.message || "";
-        }
-
-        if (sender) {
-            sender.textContent = data.sender_name
-                ? "Mehr bilan, " + data.sender_name
-                : "";
-        }
-
-        if (recipient) {
-            recipient.value = data.recipient_name || "";
-        }
-
-        if (image) {
-            if (data.media_url) {
-                // API qaytargan lokal media manzili.
-                const mediaUrl = new URL(
-                    data.media_url,
-                    window.location.origin
-                );
-
-                if (mediaUrl.origin === window.location.origin) {
-                    image.src = mediaUrl.href;
-                    image.alt = "Maktubga biriktirilgan rasm";
-                    image.style.display = "block";
-                } else {
-                    image.removeAttribute("src");
-                    image.style.display = "none";
-                }
-            } else {
-                image.removeAttribute("src");
-                image.style.display = "none";
-            }
-        }
-
-        hideLetterEditor();
+        window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    async function loadSharedLetter() {
-        if (!token) return;
+    async function openLetter(token) {
+        showLetterPage();
 
-        if (!showLetterPage()) {
-            return;
-        }
+        const status = $("letter-view-status");
+        const content = $("letter-view-content");
 
-        showMessage("✉️ Maktub yuklanmoqda...");
+        if (!content || !status) return;
+
+        status.textContent = "Maktub yuklanmoqda...";
+        content.replaceChildren();
 
         try {
             const response = await fetch(
-                API_URL + encodeURIComponent(token),
-                {
-                    method: "GET",
-                    headers: {
-                        "Accept": "application/json"
-                    }
-                }
+                `/api/letters/${encodeURIComponent(token)}`
             );
 
-            const data = await response.json();
+            const data = await response.json().catch(() => ({}));
 
-            if (!response.ok || !data.success) {
+            if (!response.ok) {
                 throw new Error(
                     data.detail || "Maktub topilmadi."
                 );
             }
 
-            renderLetter(data);
+            const letter = data.letter || data;
 
-            showMessage(
-                "🎄 " +
-                (data.recipient_name || "Siz") +
-                ", sizga yuborilgan maxsus maktub!"
+            if (!letter || !letter.message) {
+                throw new Error("Maktub ma'lumotlari topilmadi.");
+            }
+
+            const paperClass =
+                PAPER_CLASSES[letter.paper] || PAPER_CLASSES.fairytale;
+
+            const font =
+                FONT_CLASSES[letter.font] || FONT_CLASSES.handwriting;
+
+            const paper = createElement(
+                "div",
+                `letter-paper ${paperClass} ${font.className}`
             );
+
+            paper.style.fontFamily = font.family;
+
+            const decoration = createElement(
+                "div",
+                "letter-paper-decoration",
+                "✦ ❄ ✦"
+            );
+
+            const title = createElement(
+                "h3",
+                "",
+                letter.title || "Sehrli maktub"
+            );
+
+            const recipient = createElement(
+                "p",
+                "letter-recipient",
+                letter.recipient_name
+                    ? `Kimga: ${letter.recipient_name}`
+                    : ""
+            );
+
+            const imageContainer = createElement(
+                "div",
+                "letter-view-image"
+            );
+
+            if (letter.media_url) {
+                const image = document.createElement("img");
+
+                image.src = letter.media_url;
+                image.alt = "Maktub rasmi";
+                image.loading = "lazy";
+                image.style.maxWidth = "100%";
+                image.style.height = "auto";
+                image.style.borderRadius = "12px";
+
+                imageContainer.appendChild(image);
+            }
+
+            const message = createElement(
+                "p",
+                "letter-message",
+                letter.message
+            );
+
+            message.style.whiteSpace = "pre-wrap";
+            message.style.overflowWrap = "anywhere";
+
+            const sender = createElement(
+                "p",
+                "letter-sender",
+                letter.sender_name
+                    ? `Mehr bilan, ${letter.sender_name} ❤️`
+                    : ""
+            );
+
+            const footer = createElement(
+                "div",
+                "letter-paper-footer",
+                "✧ ❄ ✧"
+            );
+
+            paper.append(
+                decoration,
+                title,
+                recipient,
+                imageContainer,
+                message,
+                sender,
+                footer
+            );
+
+            content.replaceChildren(paper);
+            status.textContent = "";
 
         } catch (error) {
-            console.error("Letter loading error:", error);
+            status.textContent =
+                error.message || "Maktubni ochishda xatolik yuz berdi.";
+        }
+    }
 
-            showMessage(
-                "Maktubni yuklab bo‘lmadi. Havola noto‘g‘ri yoki maktub topilmadi."
-            );
+    function initializeLetterViewer() {
+        const backButton = $("letter-view-back");
+
+        backButton?.addEventListener("click", () => {
+            showCreatorPage();
+        });
+
+        const params = new URLSearchParams(window.location.search);
+        const token = params.get("letter");
+
+        if (token) {
+            openLetter(token);
         }
     }
 
     if (document.readyState === "loading") {
         document.addEventListener(
             "DOMContentLoaded",
-            loadSharedLetter,
-            { once: true }
+            initializeLetterViewer
         );
     } else {
-        loadSharedLetter();
+        initializeLetterViewer();
     }
 })();
