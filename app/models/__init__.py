@@ -1,4 +1,3 @@
-
 from sqlalchemy import select, text
 
 from app.database.base import Base
